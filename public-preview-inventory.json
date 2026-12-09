@@ -511,7 +511,7 @@
     },
     {
       "path": "content/books/book-six/book.json",
-      "sha256": "6c262bba991ed70f2f325d1950c8c952e7256b20d15372ecd2c5fa2001c0117d"
+      "sha256": "28d4210017a79f369d15ff68206e07c829c6d33136c94603b81c72ce09411226"
     },
     {
       "path": "public/assets/book-six-chemical-dude-cover-web-v1.webp",
@@ -519,7 +519,7 @@
     },
     {
       "path": "content/books/book-seven/book.json",
-      "sha256": "1f1307e9def4234f9248d7bb42a356fd0437e8d44c14230503ada565f4a96a2f"
+      "sha256": "2334b46fb0b3ebe6c93df5f36a8cadc70fb668dfdbd32beec68c9a7d19dd5689"
     },
     {
       "path": "public/assets/book-seven-flummox-cover-web-v3.webp",

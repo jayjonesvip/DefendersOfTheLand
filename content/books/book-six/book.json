@@ -12,5 +12,9 @@
     "asin": "B0HR6DZ716"
   },
   "chapters": [],
-  "amazonUrl": "https://www.amazon.com/dp/B0HR6DZ716"
+  "amazonUrl": "https://www.amazon.com/dp/B0HR6DZ716",
+  "paperback": {
+    "url": "https://www.amazon.com/dp/B0HR6RV218",
+    "asin": "B0HR6RV218"
+  }
 }
