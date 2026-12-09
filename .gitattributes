@@ -3,3 +3,7 @@ content/vault/1990Vault.md -text
 # Preserve cover exports and their recorded hashes on every platform.
 publishing/covers/* -text
 publishing/covers/*.pdf binary
+
+# Keep approved activity checksums and PDF byte offsets stable across platforms.
+content/activities.json text eol=lf
+public/activities/*.pdf binary
