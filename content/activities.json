@@ -46,20 +46,38 @@
       "height": 570
     },
     {
-      "id": "doc-dork-jaws",
-      "title": "Doc Dork & Jaws O’ Death",
-      "description": "Jaws keeps an eye on Doc’s latest experiment.",
-      "pdf": "activities/doc-dork-jaws-coloring-page.pdf",
-      "preview": "doc-dork-jaws-coloring-preview.webp",
-      "width": 440,
-      "height": 570
-    },
-    {
       "id": "inspector-billy",
       "title": "Inspector Billy",
       "description": "A detective, a notebook, and a trail of footprints.",
       "pdf": "activities/inspector-billy-coloring-page.pdf",
       "preview": "inspector-billy-coloring-preview.webp",
+      "width": 440,
+      "height": 570
+    },
+    {
+      "id": "pink-blur-snowman",
+      "title": "Pink Blur's Snowman",
+      "description": "Pink Blur adds the finishing touches to a friendly snowman.",
+      "pdf": "activities/pink-blur-snowman-coloring-page.pdf",
+      "preview": "pink-blur-snowman-coloring-preview.webp",
+      "width": 440,
+      "height": 570
+    },
+    {
+      "id": "super-zerdo-christmas-tree",
+      "title": "Super Zerdo's Christmas Tree",
+      "description": "Super Zerdo puts the star on a Christmas tree full of ornaments.",
+      "pdf": "activities/super-zerdo-christmas-tree-coloring-page.pdf",
+      "preview": "super-zerdo-christmas-tree-coloring-preview.webp",
+      "width": 440,
+      "height": 570
+    },
+    {
+      "id": "pink-blur-zerdo-santa-sleigh",
+      "title": "Santa's Sleigh Rescue",
+      "description": "Pink Blur and Super Zerdo help Santa get his sleigh out of the snow.",
+      "pdf": "activities/pink-blur-zerdo-santa-sleigh-coloring-page.pdf",
+      "preview": "pink-blur-zerdo-santa-sleigh-coloring-preview.webp",
       "width": 440,
       "height": 570
     }

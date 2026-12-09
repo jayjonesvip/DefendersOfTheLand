@@ -442,14 +442,6 @@
       "sha256": "6bd27119bcc2548c190ce5fecd91e644e832655705daeeec43cf7da774f38c30"
     },
     {
-      "path": "public/activities/doc-dork-jaws-coloring-page.pdf",
-      "sha256": "33f4888423c71319360852c3aea925076d82a5db87ad556d337c3878d7bbd384"
-    },
-    {
-      "path": "public/assets/doc-dork-jaws-coloring-preview.webp",
-      "sha256": "d3308037c3eae40be070760c0744a8349b9fe37df97669d2fedf91fca609a8e0"
-    },
-    {
       "path": "public/activities/inspector-billy-coloring-page.pdf",
       "sha256": "795af209c4ca8b75cefaf54ac77c2e679678c7fade4170b9efba867be37475ad"
     },
@@ -459,11 +451,11 @@
     },
     {
       "path": "public/activities/defenders-coloring-pages.zip",
-      "sha256": "6cfecd6ab131bc2c2945a1d04a4d9136a9e9fe34011c4bf8a3dcf7fd30cd6ae0"
+      "sha256": "1a9815d6f6c9ec6d7e8bcf47e5bc24da331419b4dd9b813034d34c8d27b8abc5"
     },
     {
       "path": "content/activities.json",
-      "sha256": "2a94bf7f6368702dcef1007505abdc9c0c4db1d7bde5bb1da3db21723e503ced"
+      "sha256": "be4e9be875e6cea7deccd7fbc8c6b58ff3cbde9ed1daf257be086682698559c9"
     },
     {
       "path": "public/activities/defenders-cleveland-word-search.pdf",
@@ -515,7 +507,7 @@
     },
     {
       "path": "public/activities/defenders-all-printable-activities.zip",
-      "sha256": "4d66823d16455ffc2ddea3e847b8110f85459a0b5121b995a8e997b008cd0fe3"
+      "sha256": "1bbfe2f4c18368ad4b4c6bea01497fc2d744a28e84bdb0c4d5a91622bf0d3166"
     },
     {
       "path": "content/books/book-six/book.json",
@@ -532,6 +524,30 @@
     {
       "path": "public/assets/book-seven-flummox-cover-web-v3.webp",
       "sha256": "7b21eeeb41cd0dd8bb650e7d9d19b071029771c370bef0daf3ace9fd52e3bf6c"
+    },
+    {
+      "path": "public/activities/pink-blur-snowman-coloring-page.pdf",
+      "sha256": "eea20160eef9fb58e37700ff288c6c1930f2f6d35e376415cbd9c0041e002583"
+    },
+    {
+      "path": "public/activities/pink-blur-zerdo-santa-sleigh-coloring-page.pdf",
+      "sha256": "ed0514ad33d39b4c9a7146682eaeaeae12b4e7f80048f9cb1179058f2d883007"
+    },
+    {
+      "path": "public/activities/super-zerdo-christmas-tree-coloring-page.pdf",
+      "sha256": "8bd3b7e7d04396e8011db7dfedc64600b4ed1e4bafc1deead6d44ba8a038f3b5"
+    },
+    {
+      "path": "public/assets/pink-blur-snowman-coloring-preview.webp",
+      "sha256": "400528e24e7eecc31bd5e236a7657315b7ddf6f78e839b77fe2aeaaeac86ddce"
+    },
+    {
+      "path": "public/assets/pink-blur-zerdo-santa-sleigh-coloring-preview.webp",
+      "sha256": "3abbc0bcdd9c47f489b7c9389e0f583cc407a3df23aede637f8151456d15ffc9"
+    },
+    {
+      "path": "public/assets/super-zerdo-christmas-tree-coloring-preview.webp",
+      "sha256": "c9b6de88595c85e41afc6ea7e003dd57e4bf7978ff301f689c7e610226dd93e4"
     }
   ],
   "bookFiveMarketingExport": {

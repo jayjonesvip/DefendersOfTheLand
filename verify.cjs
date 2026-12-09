@@ -8,12 +8,13 @@ for(const [id,url] of Object.entries(require('./amazon-samples.cjs').samples)){
 const activityFiles=new Set(require('./content/activities.json').sheets.map(s=>s.pdf).concat(require('./content/activities.json').puzzles.flatMap(p=>[p.pdf,p.answer,p.combined]),require('./content/activities.json').archive,require('./content/activities.json').allArchive));
 for(const file of files(out).filter(f=>/\.(pdf|epub|zip)$/i.test(f)))assert(activityFiles.has(path.relative(out,file).split(path.sep).join('/')),'Unapproved downloadable file');
 const activityData=require('./content/activities.json'),activityHtml=fs.readFileSync(path.join(out,'activities.html'),'utf8');
-assert.equal((activityHtml.match(/class="activity-card"/g)||[]).length,7);
+assert.equal((activityHtml.match(/class="activity-card"/g)||[]).length,activityData.sheets.length);
 for(const sheet of activityData.sheets){assert(activityHtml.includes(`href="${sheet.pdf}" download`));assert(fs.readFileSync(path.join(out,sheet.pdf)).subarray(0,5).equals(Buffer.from('%PDF-')));}
 assert.equal((activityHtml.match(/class="activity-card puzzle-card"/g)||[]).length,3);
 for(const puzzle of activityData.puzzles)for(const name of [puzzle.pdf,puzzle.answer,puzzle.combined]){assert(activityHtml.includes(`href="${name}" download`));assert.equal(fs.readFileSync(path.join(out,name)).subarray(0,5).toString(),'%PDF-');}
 assert(activityHtml.includes(`href="${activityData.allArchive}" download`));
 assert(activityHtml.includes(`href="${activityData.archive}" download`));assert.equal(fs.readFileSync(path.join(out,activityData.archive)).readUInt32LE(0),0x04034b50);
+assert(!activityHtml.includes("doc-dork-jaws"),"Removed coloring sheet must not appear on the activities page");
 const sixthHtml=fs.readFileSync(path.join(out,'book-six.html'),'utf8');
 for(const href of ['https://www.amazon.com/dp/B0HR6DZ716',require('./amazon-samples.cjs').samples['book-six']])assert(sixthHtml.includes(`href="${href}"`),'Book Six edition/sample link missing');
 assert(!fs.existsSync(path.join(out,'book-six-chapter-1.html')),'Book Six sample opens on Amazon');
