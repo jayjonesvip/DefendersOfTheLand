@@ -20,7 +20,8 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
  const jaws=require('./seized-up.cjs');
  const sticky=require('./sticky-situation.cjs');
  const perchComic=require('./super-perch.cjs');
- const metadata={...websiteSeo.pages,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
+ const novel=require('./ya-novel.cjs');
+ const metadata={...novel.metadata,...websiteSeo.pages,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
  const chapterPages=new Map();for(const b of allBooks)for(const c of b.entries)chapterPages.set(b.id+'-chapter-'+c.number+'.html',{book:b,chapter:c});
  function render(file,html){
   if(!metadata[file])throw Error('Missing SEO metadata for '+file);
@@ -37,6 +38,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
   if(characterProfile){const share=characterProfile.source?require('./'+characterProfile.source).socialImage:characterProfile.comics?.length?require('./'+characterProfile.comics[0]).socialImage:websiteSeo.socialImage;previewImage=pageUrl('assets/'+share.file);previewSize=share;previewAlt=share.alt;mime=share.type;}
   if(isVault){previewImage=pageUrl(archivePreview.file);previewSize={width:archivePreview.width,height:Math.round(archivePreview.width*archiveItems[0].height/archiveItems[0].width)};previewAlt=archiveItems[0].alt;}
   if(activeComic){previewImage=pageUrl('assets/'+activeComic.socialImage.file);previewSize=activeComic.socialImage;previewAlt=activeComic.socialImage.alt;mime=activeComic.socialImage.type;}
+  if(file===novel.file){previewImage=pageUrl('assets/'+novel.cover);previewSize={width:1024,height:1536};previewAlt='Cover of '+novel.title+' by Jay Jones.';}
   const page={'@type':['books.html','origins.html',...additionalBooks.map(b=>b.id+'.html')].includes(file)?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description:pageDescription,inLanguage:'en',isPartOf:{'@id':website['@id']}};
   const graph=[website,author,page];
   if(file==='activities.html'){const share=websiteSeo.activitiesSocialImage;previewImage=pageUrl('assets/'+share.file);previewSize=share;previewAlt=share.alt;mime=share.type;}
@@ -53,6 +55,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
   }else if(['index.html','books.html','paperback.html','downloads.html'].includes(file)){
    graph.push(series,...allBooks.flatMap(b=>[bookNode(b),...editions(b,file==='paperback.html')]));page.mainEntity={'@id':file==='downloads.html'?siteUrl+'/#origins':series['@id']};
   }else{const b=allBooks.find(b=>file===b.id+'.html');if(b){graph.push(series,bookNode(b),...editions(b));page.mainEntity={'@id':siteUrl+'/#'+b.id};}}
+  if(file===novel.file){const work={'@type':'Book','@id':canonical+'#novel',name:novel.title,url:canonical,author:{'@id':author['@id']},image:previewImage,description:pageDescription,inLanguage:'en',genre:'Young adult superhero fiction',isBasedOn:{'@type':'Book',name:'Origins',url:pageUrl('origins.html')},workExample:[]};for(const [format,edition]of Object.entries(novel.editions)){const id=canonical+'#'+format;work.workExample.push({'@id':id});graph.push({'@type':'Book','@id':id,name:novel.title,author:{'@id':author['@id']},bookFormat:'https://schema.org/'+(format==='paperback'?'Paperback':'EBook'),url:edition.url,identifier:{'@type':'PropertyValue',propertyID:'ASIN',value:edition.asin},exampleOfWork:{'@id':work['@id']},potentialAction:{'@type':'BuyAction',target:edition.url}});}graph.push(work);page.mainEntity={'@id':work['@id']};}
   const breadcrumbs=[{name:'Home',url:pageUrl('index.html')}];if(characterProfile)breadcrumbs.push({name:'Characters',url:pageUrl('characters.html')});if(isVault)breadcrumbs.push({name:'About the Author',url:pageUrl('author.html')});if(chapter)breadcrumbs.push({name:`Book ${chapter.book.number}: ${chapter.book.title}`,url:pageUrl(chapter.book.id+'.html')});if(file!=='index.html')breadcrumbs.push({name:chapter?`Chapter ${chapter.chapter.number}: ${chapter.chapter.title}`:title.split(' | ')[0],url:canonical});if(file!=='404.html')graph.push({'@type':'BreadcrumbList','@id':canonical+'#breadcrumbs',itemListElement:breadcrumbs.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:b.url}))});
   const tags=[
    `<meta name="description" content="${escape(pageDescription)}">`,

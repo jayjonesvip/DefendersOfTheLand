@@ -40,6 +40,7 @@ function createDownloads({books,site,escape:esc,img,link}){
    <div class="sample-volume-grid">${cards}</div>
   </section>
   <p>Looking for something to print? <a href="activities.html">Browse free coloring pages →</a></p>
+  ${require('./ya-novel.cjs').feature({escape:esc})}
   <section class="sample-closing" aria-label="Continue on Amazon">
    ${amazon(site.amazonSeriesUrl,'Get the full series on Amazon <span aria-hidden="true">→</span>','Get the full Defenders of the Land series on Amazon','button sample-series-cta')}
    ${link('paperback.html','Explore all paperback & Kindle editions →','sample-editions-link')}

@@ -1,0 +1,20 @@
+const title='It Landed in Lake Erie';
+const file='it-landed-in-lake-erie.html';
+const cover='it-landed-in-lake-erie-cover-web-v1.webp';
+const tagline='Cleveland and Seth Zerdowski never knew how much they needed each other.';
+const editions={paperback:{asin:'B0HSLYK4QD',url:'https://www.amazon.com/dp/B0HSLYK4QD'},ebook:{asin:'B0HRXRWLZ3',url:'https://www.amazon.com/dp/B0HRXRWLZ3'}};
+const blurb=[
+ 'In 1987, Cleveland is a proud city with a dirty lake, boarded windows, and too many people getting away with things. Eighteen-year-old Seth is mostly trying to get through school without embarrassing himself.',
+ 'Then something lands in Lake Erie and changes everything overnight.',
+ 'Seth can suddenly bend steel. He can also break things without meaning to, and he’s scared that next time, it might be someone who gets hurt.',
+ 'Dr. Daniel Orkleson sees a scientific opportunity and a city that ought to appreciate his genius. But Fist-O-Mite, the talking boxing glove he brought to life, has already decided nobody owns him.',
+ 'As Orkleson reaches for power he can’t control, Seth and his unlikely new friends must stop him without tearing apart the city they’re trying to help.',
+ 'Together, they might give Cleveland something to believe in.',
+ 'And Cleveland might finally give Seth a place to belong.'
+];
+const metadata={[file]:{title:'It Landed in Lake Erie | YA Novel by Jay Jones',description:'A strange arrival gives eighteen-year-old Seth super strength. Discover It Landed in Lake Erie, Jay Jones’s YA novel reimagining Origins in 1987 Cleveland.',lastModified:'2026-12-09'}};
+function image(esc,eager=false){return `<img src="assets/${cover}" alt="${esc(title)} by Jay Jones, A Defenders of the Land Novel, cover" width="1024" height="1536" loading="${eager?'eager':'lazy'}" decoding="async"${eager?' fetchpriority="high"':''}>`;}
+function purchases(esc){return `<div class="actions novel-purchases"><a class="button" href="${editions.paperback.url}" rel="noopener" aria-label="${esc('Buy '+title+' paperback on Amazon')}">Paperback</a><a class="button secondary" href="${editions.ebook.url}" rel="noopener" aria-label="${esc('Buy '+title+' Kindle ebook on Amazon')}">Kindle</a></div>`;}
+function feature({escape:esc}){return `<section class="novel-feature" aria-label="Young adult novel: ${esc(title)}"><a class="novel-feature-cover" href="${file}">${image(esc)}</a><div class="novel-feature-copy"><p class="eyebrow">A DEFENDERS OF THE LAND NOVEL · YOUNG ADULT</p><h2><a href="${file}">${title}</a></h2><p class="novel-tagline">${tagline}</p><p>The young adult novel version of <em>Origins</em>, the first Defenders of the Land book. Return to Cleveland in 1987 with eighteen-year-old Seth Zerdowski.</p><p><a class="novel-details-link" href="${file}">Discover the novel <span aria-hidden="true">→</span></a></p>${purchases(esc)}</div></section>`;}
+function page({escape:esc}){return `<div class="novel-page"><section class="novel-hero" aria-labelledby="novel-title"><figure>${image(esc,true)}</figure><div><p class="eyebrow">YOUNG ADULT · A DEFENDERS OF THE LAND NOVEL</p><h1 id="novel-title">${title}</h1><p class="novel-author">By Jay Jones</p><p class="novel-tagline">${tagline}</p><p>A YA novel reimagining <a href="origins.html"><em>Origins</em></a>, the first book in the illustrated Defenders of the Land series.</p><p>Available in paperback and Kindle.</p>${purchases(esc)}</div></section><section class="novel-story" aria-labelledby="novel-story-title"><p class="eyebrow">CLEVELAND, 1987</p><h2 id="novel-story-title">A city worth believing in.</h2>${blurb.map(p=>`<p>${esc(p)}</p>`).join('')}${purchases(esc)}</section><aside class="novel-related"><h2>Discover where it began</h2><p>Meet Seth and Cleveland’s unlikely defenders in <em>Origins</em> and the seven-book illustrated series for ages 9–14.</p><div class="actions"><a class="button secondary" href="origins.html">Explore Origins</a><a class="button secondary" href="books.html">Browse the illustrated series</a></div></aside></div>`;}
+module.exports={title,file,cover,tagline,editions,blurb,metadata,feature,page};

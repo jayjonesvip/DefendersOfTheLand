@@ -32,6 +32,7 @@ function createBooks({books,site,escape:esc,img,link}){
    <p>Want more of the characters? ${link('web-comics.html','Read the free website-exclusive comics')} for short adventures alongside the books.</p>
   </section>
   <section class="catalog-library" aria-labelledby="catalog-library-title"><header><p class="eyebrow">DEFENDERS OF THE LAND</p><h2 id="catalog-library-title">The books</h2></header><div class="catalog-grid">${cards}</div></section>
+  ${require('./ya-novel.cjs').feature({escape:esc})}
   <section class="catalog-closing" aria-labelledby="catalog-closing-title"><div><p class="eyebrow">DEFENDERS OF THE LAND · JAY JONES</p><h2 id="catalog-closing-title">New here?</h2></div><div class="catalog-closing-links"><div class="actions">${link('downloads.html','Get the free sample <span aria-hidden="true">→</span>','button')}${link('characters.html','Meet the characters','button secondary')}${link('map.html','Explore the map','button secondary')}</div>${series('catalog-series-link')}</div></section>
  </div>`;
 }
