@@ -21,7 +21,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
  const sticky=require('./sticky-situation.cjs');
  const perchComic=require('./super-perch.cjs');
  const novel=require('./ya-novel.cjs');
- const metadata={...novel.metadata,...websiteSeo.pages,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
+ const metadata={...require('./game.cjs').metadata,...novel.metadata,...websiteSeo.pages,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
  const chapterPages=new Map();for(const b of allBooks)for(const c of b.entries)chapterPages.set(b.id+'-chapter-'+c.number+'.html',{book:b,chapter:c});
  function render(file,html){
   if(!metadata[file])throw Error('Missing SEO metadata for '+file);
@@ -41,13 +41,25 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
   if(file===novel.file){previewImage=pageUrl('assets/'+novel.cover);previewSize={width:1024,height:1536};previewAlt='Cover of '+novel.title+' by Jay Jones.';}
   const page={'@type':['books.html','origins.html',...additionalBooks.map(b=>b.id+'.html')].includes(file)?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description:pageDescription,inLanguage:'en',isPartOf:{'@id':website['@id']}};
   const graph=[website,author,page];
+  if(file==='game.html'){
+   const card=require('./game.cjs').socialImage;
+   previewImage=pageUrl('game/'+card.file);
+   previewSize=card;
+   previewAlt=card.alt;
+   mime=card.type;
+   page.mainEntity={'@id':canonical+'#game'};
+   graph.push({'@type':'VideoGame','@id':page.mainEntity['@id'],name:'Cleveland Sky Dash',
+    url:canonical,image:previewImage,description:pageDescription,inLanguage:'en',
+    genre:'Arcade',gamePlatform:'Web browser',applicationCategory:'GameApplication',
+    playMode:'https://schema.org/SinglePlayer',isAccessibleForFree:true});
+  }
   if(file==='activities.html'){const share=websiteSeo.activitiesSocialImage;previewImage=pageUrl('assets/'+share.file);previewSize=share;previewAlt=share.alt;mime=share.type;}
   if(characterProfile){const entity={'@type':'Thing','@id':canonical+'#character',name:characterProfile.name,description:characterProfile.hook,image:pageUrl('assets/'+(manifest[characterProfile.image]?.file||characterProfile.image)),url:canonical};graph.push(entity);page.mainEntity={'@id':entity['@id']};}
   if(activeComic){const story={'@type':'ComicStory','@id':canonical+'#comic',name:activeComic.title||'Flaming Head: The One Who Fell',url:canonical,author:{'@id':author['@id']},image:previewImage,inLanguage:'en',isAccessibleForFree:true,isPartOf:{'@id':page['@id']}};graph.push(story);page.mainEntity={'@id':story['@id']};}
   if(isAuthor){page['@type']='ProfilePage';page.mainEntity={'@id':author['@id']};}
   if(isVault){
-   const gallery={'@type':'ImageGallery','@id':canonical+'#gallery',name:'From the Vault: 1990 — restored comic pages',url:canonical+'#vault-gallery',associatedMedia:archiveItems.map(item=>({'@type':'ImageObject',name:item.title,caption:item.caption,description:item.alt,contentUrl:pageUrl(item.original),thumbnailUrl:pageUrl(item.previews[0].file),width:item.width,height:item.height}))};
-   const article={'@type':'Article','@id':canonical+'#article',headline:'From the Vault: The 1990 Origins of Cleveland’s Superheroes',description:pageDescription,author:{'@type':'Person',name:'Jason Jones'},image:previewImage,isPartOf:{'@id':page['@id']},inLanguage:'en',url:canonical+'#vault-retrospective'};
+   const gallery={'@type':'ImageGallery','@id':canonical+'#gallery',name:'From the Vault: 1990 â€” restored comic pages',url:canonical+'#vault-gallery',associatedMedia:archiveItems.map(item=>({'@type':'ImageObject',name:item.title,caption:item.caption,description:item.alt,contentUrl:pageUrl(item.original),thumbnailUrl:pageUrl(item.previews[0].file),width:item.width,height:item.height}))};
+   const article={'@type':'Article','@id':canonical+'#article',headline:'From the Vault: The 1990 Origins of Clevelandâ€™s Superheroes',description:pageDescription,author:{'@type':'Person',name:'Jason Jones'},image:previewImage,isPartOf:{'@id':page['@id']},inLanguage:'en',url:canonical+'#vault-retrospective'};
    graph.push(gallery,article);page.mainEntity={'@id':gallery['@id']};
   }
   if(chapter){

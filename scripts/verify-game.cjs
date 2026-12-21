@@ -1,0 +1,80 @@
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const {pathToFileURL} = require('node:url');
+const path = require('node:path');
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.BOOK_CHROMIUM || undefined});
+  try {
+    for (let i=0; i<4; i++) {
+      const touch = i%2===1;
+      const page = await browser.newPage({
+        viewport:touch ? {width:390,height:844} : {width:1200,height:740},
+        hasTouch:touch
+      });
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error));
+      await page.clock.install();
+      await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/game.html')).href);
+      await page.evaluate(()=>document.fonts.ready);
+      const heroes=page.locator('.hero');
+      assert.equal(await heroes.count(),4);
+      await page.keyboard.press('Space');
+      assert(await page.locator('#menu').isVisible());
+      if(touch)await heroes.nth(i).tap();
+      else await heroes.nth(i).click();
+      assert.equal(await page.locator('#message').textContent(),await heroes.nth(i).locator('strong').textContent());
+      await page.locator('#sound').click();
+      assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
+      const flap=()=>touch?page.touchscreen.tap(190,355):page.keyboard.press('Space');
+      await flap();
+      await page.locator('#pause').click();
+      assert.equal(await page.locator('#message').textContent(),'Paused');
+      await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
+      await flap();
+      // Pass a whole gate above its pickup, then collide and stay in contact.
+      const results=await page.evaluate(()=>{
+        const sounds=[];
+        const collect=soundtrack.collect;
+        soundtrack.collect=id=>{sounds.push(id);collect(id)};
+        const gate=gates[0];
+        gate.x=playerX+40;
+        gate.mid=155;
+        for(let k=0;k<180;k++){
+          y=113;velocity=0;step(1/120);
+        }
+        const missed=[score,!!gate.collected,state,bonus.hidden,sounds.length];
+        gate.x=playerX;
+        y=155;
+        for(let k=0;k<10;k++)step(1/120);
+        const hit=[score,gate.collected,state,bonus.hidden,sounds];
+        soundtrack.collect=collect;
+        elapsed+=.75;
+        updateBonus();
+        const expired=bonus.hidden;
+        reset();
+        return {missed,hit,expired};
+      });
+      assert.deepEqual(results,{missed:[0,false,'play',true,0],hit:[1,true,'play',false,[i]],expired:true});
+      await flap();
+      for(let j=0;j<6;j++){
+        await page.clock.runFor(600);
+        await flap();
+      }
+      assert.equal(await page.locator('#score').textContent(),'1');
+      await page.clock.runFor(2600);
+      const finalScore=await page.locator('#score').textContent();
+      assert(Number(finalScore)>=1);
+      assert.equal(await page.locator('#detail').textContent(),'Score '+finalScore+'   Best '+finalScore);
+      await flap();
+      assert.equal(await page.locator('#score').textContent(),'0');
+      assert(await page.locator('#pause').isVisible());
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      assert(await page.locator('#menu').isVisible());
+      assert.deepEqual(errors,[]);
+      await page.close();
+    }
+    console.log('PASS: all four heroes, touch and Space, pause, score, best, retry and return.');
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

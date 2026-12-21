@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151338">
+<title>Cleveland Sky Dash</title>
+<link rel="icon" href="game/fist-o-mite.png">
+<link rel="stylesheet" href="game/game.css">
+<script defer src="game/worlds.js"></script>
+<script defer src="game/music.js"></script>
+<script defer src="game/game.js"></script>
+</head>
+<body>
+<main>
+<canvas id="field" aria-label="Fly through gaps and collect items"></canvas>
+<canvas id="flyer" width="64" height="64" hidden aria-hidden="true"></canvas>
+<span id="bonus" hidden aria-hidden="true">+1</span>
+<nav>
+<a href="index.html" id="home">◀ Home</a>
+<button hidden id="change">◀ Heroes</button>
+<div id="score" hidden aria-live="polite">0</div>
+<button id="pause" aria-label="Pause" hidden>Ⅱ</button>
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 7h4V5h2V3h3v14H7v-2H5v-2H1zM12 7h2v6h-2zM15 4h2v3h-2zM17 7h2v6h-2zM15 13h2v3h-2z"/></svg></button>
+</nav>
+<section id="menu">
+<h1><small>Cleveland</small>Sky Dash</h1>
+<h2>Pick your hero</h2>
+<div id="choices"></div>
+</section>
+<section id="prompt" hidden aria-live="polite">
+<h2 id="message"></h2>
+<p id="detail"></p>
+<button id="go"></button>
+</section>
+<noscript>Turn on JavaScript to play Cleveland Sky Dash.</noscript>
+</main>
+</body></html>

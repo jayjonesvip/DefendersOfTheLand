@@ -22,11 +22,12 @@ const fifthHtml=fs.readFileSync(path.join(out,'book-five.html'),'utf8');
 for(const href of ['https://www.amazon.com/dp/B0HQFMBW2R','https://www.amazon.com/dp/B0HQFT91NJ',require('./amazon-samples.cjs').samples['book-five']])assert(fifthHtml.includes(`href="${href}"`),'Book Five edition/sample link missing');
 assert(!fs.existsSync(path.join(out,'book-five-chapter-1.html')),'Book Five sample must open on Amazon');
 const htmlFiles=fs.readdirSync(out).filter(f=>f.endsWith('.html'));
-const expected=[require('./ya-novel.cjs').file,...Object.values(require('./character-pages.cjs').profiles).map(p=>p.file),'index.html','books.html','paperback.html','downloads.html','author.html','1990-vault.html','characters.html','map.html','flaming-head-origin.html','why-so-evil.html','loaded-glove.html','sticky-situation.html','super-perch.html','seized-up.html','web-comics.html','activities.html','book-five.html','book-six.html','book-seven.html','404.html',...ids.flatMap(id=>[id+'.html',id+'-chapter-1.html'])];
+const expected=['game.html',require('./ya-novel.cjs').file,...Object.values(require('./character-pages.cjs').profiles).map(p=>p.file),'index.html','books.html','paperback.html','downloads.html','author.html','1990-vault.html','characters.html','map.html','flaming-head-origin.html','why-so-evil.html','loaded-glove.html','sticky-situation.html','super-perch.html','seized-up.html','web-comics.html','activities.html','book-five.html','book-six.html','book-seven.html','404.html',...ids.flatMap(id=>[id+'.html',id+'-chapter-1.html'])];
 assert.deepEqual(htmlFiles.sort(),expected.sort());
 const approved=[...JSON.parse(fs.readFileSync(path.join(root,'public-preview-inventory.json'))).files,...JSON.parse(fs.readFileSync(path.join(root,'website-originals.json'))).files];
 const allowed=new Set(approved.filter(f=>f.path.startsWith('public/')&&!f.path.startsWith('public/vendor/')).map(f=>f.path.slice(7)));
 for(const file of ['d3-7.9.0.min.js','D3-LICENSE.txt'])allowed.add('assets/'+file);
+for(const file of require('./game.cjs').files)allowed.add('game/'+file);
 for(const file of [...expected,'styles.css','activities.css','landing.css','landing.js','downloads.css','characters.css','characters.js','map.css','map-landmarks.js','books.css','book-contents.css','author.css','reader.js','site-nav.js','story-map.js','vault.css','vault-gallery.js','flaming-head-origin.css','flaming-head-origin.js','web-comics.css','sitemap.xml','robots.txt','CNAME','.nojekyll','vault/1990/1990Vault.md'])allowed.add(file);
 for(const file of files(out))assert(allowed.has(path.relative(out,file).split(path.sep).join('/')),`Unexpected deploy file: ${file}`);
 const sitemap=fs.readFileSync(path.join(out,'sitemap.xml'),'utf8');
@@ -34,6 +35,9 @@ assert.equal((sitemap.match(/<loc>/g)||[]).length,expected.length-1);
 for(const file of htmlFiles){
  const html=fs.readFileSync(path.join(out,file),'utf8');
  assert.equal((html.match(/<h1[ >]/g)||[]).length,1,file);
+ if(file==='game.html'){
+  assert(html.includes('href="index.html"') && html.includes('id="field"') && html.includes('id="choices"'));
+ }else{
  const nav=html.match(/<nav id="site-navigation"[^>]*>(.*?)<\/nav>/s)[1];
  const links=[...nav.matchAll(/<a href="([^"]+)"([^>]*)>/g)];
  assert.deepEqual(links.map(m=>m[1]),['characters.html','web-comics.html','map.html','books.html','activities.html','1990-vault.html','author.html','downloads.html']);
@@ -43,6 +47,7 @@ for(const file of htmlFiles){
  assert(!footer.includes('[CONTACT EMAIL OR FORM URL]')&&!footer.includes('href="['));
  assert(!/\[(?:DESCRIPTION|HOOK|BLURB|CONTACT|FORM ACTION|AUTHOR CHECK|GALLERY LINK NEEDED|UPDATE NEEDED)[^\]]*\]/.test(html),`Unfinished public copy in ${file}`);
 
+ }
  assert(html.includes('application/ld+json')&&html.includes('rel="canonical"'),file);
  for(const match of html.matchAll(/(?:origins|book-two|book-three|book-four)-chapter-(\d+)\.html/g))assert.equal(Number(match[1]),1,`Private chapter link in ${file}`);
  for(const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)){
