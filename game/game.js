@@ -163,6 +163,8 @@ function updateBonus(){
   bonus.style.transform='translate(-50%,-50%) translateY('+(reduce?0:-7*progress)+'dvh)';
   bonus.style.opacity=Math.min(1,(1-progress)*3);
 }
+const tip=$('flight-tip');
+let awaitingFlap=false;
 function reset(){
   bonus.hidden=true;
   y=145;velocity=0;score=0;elapsed=0;
@@ -171,6 +173,13 @@ function reset(){
 }
 function setState(next){
   state=next;
+  if(next==='ready'){
+    awaitingFlap=true;
+    tip.textContent=matchMedia('(pointer: coarse)').matches?'Tap screen to fly!':'Press space bar to fly!';
+  }
+  tip.hidden=!awaitingFlap||(next!=='ready'&&next!=='play');
+  if(next==='over')prepareScorecard();
+  else clearScorecard();
   lastPaint=-1;
   const choosing=next==='menu',ready=next==='ready',playing=next==='play',paused=next==='paused';
   syncMusic();
@@ -190,15 +199,80 @@ function setState(next){
   if(ready)canvas.setAttribute('aria-label','Fly through gaps and collect '+pickupNames[hero]);
   if(promptBox.hidden)return;
   $('message').textContent=ready?heroes[hero][0]:paused?'Paused':score>0?'Nice flying!':'Good try!';
-  $('detail').textContent=ready?'Collect '+pickupNames[hero]+'!\nTap or press Space to flap.':paused?'Tap or press Space to fly.':'Score '+score+'   Best '+best;
+  $('detail').textContent=ready?'Collect '+pickupNames[hero]+'!':paused?'Ready to keep flying?':'Score '+score+'   Best '+best;
   $('go').textContent=ready?'Start ▶':paused?'Resume ▶':'Try again ▶';
 }
 function flap(){
   if(state==='menu'||performance.now()<retryAt)return;
+  awaitingFlap=false;
+  tip.hidden=true;
   if(state==='over')reset();
   if(state!=='play')setState('play');
   velocity=-107;
   soundtrack.flap(hero);
+}
+// Compose locally before the share gesture so the native sheet opens synchronously.
+const saveCard=$('save-card');
+let scorecard=null;
+function clearScorecard(){
+  if(scorecard)URL.revokeObjectURL(saveCard.href);
+  $('share').disabled=false;
+  saveCard.removeAttribute('href');
+  saveCard.hidden=true;
+  scorecard=null;
+}
+async function prepareScorecard(){
+  const run=gates, id=hero, points=score;
+  clearScorecard();
+  $('share').disabled=true;
+  try{
+    await Promise.all([document.fonts.ready,sprites[id].decode()]);
+    if(run!==gates||state!=='over')return;
+    const card=document.createElement('canvas'), background=document.createElement('canvas');
+    card.width=1200;card.height=630;
+    background.width=610;background.height=320;
+    scenery(background.getContext('2d'),id,610,0);
+    const c=card.getContext('2d');
+    c.imageSmoothingEnabled=false;
+    c.drawImage(background,0,0,1200,630);
+    const ink='#101132', gold='#ffdc43', accent=heroes[id][2];
+    function rect(x,y,w,h,color){
+      c.fillStyle=color;c.fillRect(x,y,w,h);
+    }
+    function label(text,x,y,size,color,outline=0){
+      c.font=size+'px Pixel, monospace';
+      c.textAlign='center';
+      c.lineJoin='round';
+      if(outline){
+        c.strokeStyle=ink;c.lineWidth=outline;
+        c.strokeText(text,x,y+5);
+        c.strokeText(text,x,y);
+      }
+      c.fillStyle=color;c.fillText(text,x,y);
+    }
+    label('CLEVELAND',600,62,32,'#fff9dd',10);
+    label('SKY DASH',600,147,76,gold,16);
+    rect(550,192,556,331,ink);
+    rect(558,200,540,306,accent);
+    rect(565,207,526,292,'#1a1844');
+    label(heroes[id][0].toUpperCase(),828,276,33,accent);
+    rect(602,303,452,5,'#524e87');
+    label('SCORE',828,363,26,'#fff9dd');
+    label(String(points),828,468,Math.min(88,Math.floor(450/String(points).length)),gold,8);
+    c.drawImage(sprites[id],0,0,64,64,123,160,384,384);
+    rect(0,553,1200,77,ink);
+    label('clevelandsuperheroes.com/game.html',600,607,24,'#fff9dd');
+    const blob=await new Promise(resolve=>card.toBlob(resolve,'image/png'));
+    if(!blob||run!==gates||state!=='over')return;
+    scorecard=new File([blob],'sky-dash-'+heroes[id][3]+'-'+points+'.png',{type:'image/png'});
+    saveCard.href=URL.createObjectURL(scorecard);
+    saveCard.download=scorecard.name;
+    saveCard.hidden=false;
+  }catch{
+    // A restricted canvas (e.g. file:// sprites) still allows text sharing.
+  }finally{
+    if(run===gates)$('share').disabled=false;
+  }
 }
 $('sharing').onclick=event=>event.stopPropagation();
 $('share').onclick=async()=>{
@@ -207,7 +281,9 @@ $('share').onclick=async()=>{
   const run=gates;
   if(navigator.share){
     try{
-      await navigator.share({title:'Cleveland Sky Dash',text,url});
+      const payload={title:'Cleveland Sky Dash',text,url};
+      if(scorecard&&navigator.canShare?.({files:[scorecard]}))payload.files=[scorecard];
+      await navigator.share(payload);
       return;
     }catch(error){
       if(error.name==='AbortError'||state!=='over'||run!==gates)return;
@@ -227,7 +303,10 @@ $('share').onclick=async()=>{
     field.select();
   }
 };
-$('go').onclick=flap;
+$('go').onclick=()=>{
+  if(state==='ready')setState('play');
+  else flap();
+};
 promptBox.onclick=e=>{if(e.target!==$('go'))flap()};
 canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)flap()};
 $('change').onclick=()=>{retryAt=0;setState('menu')};
@@ -261,6 +340,8 @@ function finish(){
   setState('over');
 }
 function step(dt){
+  // Give new players time to read the hint after pressing Start.
+  if(awaitingFlap){y=Math.min(220,y+dt*28);return}
   elapsed+=dt;
   velocity=Math.min(155,velocity+355*dt);
   y+=velocity*dt;

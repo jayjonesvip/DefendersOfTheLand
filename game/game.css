@@ -50,6 +50,9 @@ button:active{transform:translateY(3px)}
 #go{color:#181636;background:#ffda38;box-shadow:inset 0 -5px #f79928,0 3px #080d28;margin:auto;font-size:13px;padding:0 18px}
 #sharing{margin:12px auto 0;cursor:default}
 #share{margin:auto;min-width:180px;color:#101333;background:#5bf2df;box-shadow:inset 0 -5px #239eae,0 3px #080d28}
+#flight-tip{position:absolute;pointer-events:none;left:50%;top:25%;transform:translateX(-50%);white-space:nowrap;padding:13px 10px;font-size:clamp(9px,3.1vw,16px);background:#141638ee;color:#ffeb6b;border:3px solid #fff5ce;box-shadow:0 3px #151338}
+#save-card{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;color:#9af9ff;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+@media(max-height:500px){#sharing{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}#share{margin:0;min-width:145px}#flight-tip{top:32%}}
 #copy-score{display:block;width:100%;height:90px;margin-top:12px;padding:6px;font:16px/1.25 sans-serif;user-select:text;resize:none}
 #prompt:has(#sharing:not([hidden])){max-height:calc(100dvh - 88px);overflow:auto;top:calc(50% + 26px)}
 @media(max-height:520px){#prompt,#prompt.ready{top:55%;padding:10px}#prompt.ready{left:67%;width:54%}}

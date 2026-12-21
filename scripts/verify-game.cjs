@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
-const {pathToFileURL} = require('node:url');
+
 const path = require('node:path');
 
 (async () => {
@@ -15,7 +15,12 @@ const path = require('node:path');
       const errors=[];
       page.on('pageerror',error=>errors.push(error));
       await page.clock.install();
-      await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/game.html')).href);
+      // Same-origin sprite access is required when exporting a scorecard.
+      await page.route('https://game.test/**',route=>{
+        const file=new URL(route.request().url()).pathname;
+        return route.fulfill({path:path.join(__dirname,'../dist',file)});
+      });
+      await page.goto('https://game.test/game.html');
       await page.evaluate(()=>document.fonts.ready);
       const heroes=page.locator('.hero');
       assert.equal(await heroes.count(),4);
@@ -27,7 +32,16 @@ const path = require('node:path');
       await page.locator('#sound').click();
       assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
       const flap=()=>touch?page.touchscreen.tap(190,355):page.keyboard.press('Space');
+      const tip=page.locator('#flight-tip');
+      assert.equal(await tip.textContent(),touch?'Tap screen to fly!':'Press space bar to fly!');
+      assert(await tip.isVisible());
+      if(i<2){
+        await page.locator('#go').click();
+        await page.clock.runFor(450);
+        assert(await tip.isVisible());
+      }
       await flap();
+      assert(await tip.isHidden());
       await page.locator('#pause').click();
       assert.equal(await page.locator('#message').textContent(),'Paused');
       await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
@@ -66,11 +80,14 @@ const path = require('node:path');
       const finalScore=await page.locator('#score').textContent();
       assert(Number(finalScore)>=1);
       assert.equal(await page.locator('#detail').textContent(),'Score '+finalScore+'   Best '+finalScore);
+      assert(await tip.isHidden());
+      await page.locator('#save-card').waitFor({state:'visible',timeout:5000});
       const heroName=await heroes.nth(i).locator('strong').textContent();
       await page.evaluate(mode=>{
         window.shares=[];
+        Object.defineProperty(navigator,'canShare',{value:()=>mode===0});
         Object.defineProperty(navigator,'share',{value:mode<2?async data=>{
-          window.shares.push(data);
+          window.shares.push({url:data.url,text:data.text,file:data.files?.[0]?.name||null});
           if(mode===1)throw new DOMException('Cancelled','AbortError');
         }:undefined});
         Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
@@ -81,6 +98,8 @@ const path = require('node:path');
       await page.locator('#share').evaluate(button=>button.click());
       const shares=await page.evaluate(()=>window.shares);
       assert.equal(shares.length,i===3?0:1);
+      if(i===0)assert.equal(shares[0].file,'sky-dash-fist-o-mite-'+finalScore+'.png');
+      if(i===1)assert.equal(shares[0].file,null);
       const text=i===3?await page.locator('#copy-score').inputValue():shares[0].text;
       assert(text.includes('I scored '+finalScore+' ')&&text.includes(heroName));
       assert((shares[0]?.url||text).endsWith('https://clevelandsuperheroes.com/game.html'));

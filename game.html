@@ -6,16 +6,17 @@
 <meta name="theme-color" content="#151338">
 <title>Cleveland Sky Dash</title>
 <link rel="icon" href="game/fist-o-mite.png">
-<link rel="stylesheet" href="game/game.css?v=2">
+<link rel="stylesheet" href="game/game.css?v=3">
 <script defer src="game/worlds.js"></script>
 <script defer src="game/music.js"></script>
-<script defer src="game/game.js?v=2"></script>
+<script defer src="game/game.js?v=3"></script>
 </head>
 <body>
 <main>
 <canvas id="field" aria-label="Fly through gaps and collect items"></canvas>
 <canvas id="flyer" width="64" height="64" hidden aria-hidden="true"></canvas>
 <span id="bonus" hidden aria-hidden="true">+1</span>
+<div id="flight-tip" hidden role="status"></div>
 <nav>
 <a href="index.html" id="home">◀ Home</a>
 <button hidden id="change">◀ Heroes</button>
@@ -34,6 +35,7 @@
 <button id="go"></button>
 <div id="sharing" hidden>
 <button id="share" type="button">Share score</button>
+<a id="save-card" hidden download>Save image</a>
 <textarea id="copy-score" aria-label="Copy your score and game link" readonly hidden></textarea>
 </div>
 </section>
