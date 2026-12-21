@@ -7,7 +7,7 @@ main{position:relative;height:100vh;height:100dvh;overflow:hidden;touch-action:m
 canvas{image-rendering:pixelated}
 button,a{cursor:pointer;text-transform:inherit;color:inherit;font:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 nav{position:absolute;z-index:2;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;pointer-events:none}
-nav a,nav button,#go{pointer-events:auto;background:#191842;border:3px solid #080d28;box-shadow:inset 0 0 0 2px #6860a2,0 3px #080d28;min-height:44px;min-width:44px;display:grid;place-items:center;font-size:11px;padding:0 12px}
+nav a,nav button,#go,#share{pointer-events:auto;background:#191842;border:3px solid #080d28;box-shadow:inset 0 0 0 2px #6860a2,0 3px #080d28;min-height:44px;min-width:44px;display:grid;place-items:center;font-size:11px;padding:0 12px}
 nav :is(a,#change){margin-right:auto}
 #sound,#pause{padding:7px;font-size:20px}
 svg{width:24px}
@@ -48,5 +48,9 @@ button:active{transform:translateY(3px)}
 #message{color:#ffde41;font-size:clamp(15px,4vw,22px)}
 #detail{font-size:clamp(10px,2.5vw,13px);line-height:1.75;text-transform:none;white-space:pre-line}
 #go{color:#181636;background:#ffda38;box-shadow:inset 0 -5px #f79928,0 3px #080d28;margin:auto;font-size:13px;padding:0 18px}
+#sharing{margin:12px auto 0;cursor:default}
+#share{margin:auto;min-width:180px;color:#101333;background:#5bf2df;box-shadow:inset 0 -5px #239eae,0 3px #080d28}
+#copy-score{display:block;width:100%;height:90px;margin-top:12px;padding:6px;font:16px/1.25 sans-serif;user-select:text;resize:none}
+#prompt:has(#sharing:not([hidden])){max-height:calc(100dvh - 88px);overflow:auto;top:calc(50% + 26px)}
 @media(max-height:520px){#prompt,#prompt.ready{top:55%;padding:10px}#prompt.ready{left:67%;width:54%}}
 @media(prefers-reduced-motion:reduce){.hero{transition:none}}

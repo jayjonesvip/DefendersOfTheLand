@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#151338">
 <title>Cleveland Sky Dash</title>
 <link rel="icon" href="game/fist-o-mite.png">
-<link rel="stylesheet" href="game/game.css">
+<link rel="stylesheet" href="game/game.css?v=2">
 <script defer src="game/worlds.js"></script>
 <script defer src="game/music.js"></script>
-<script defer src="game/game.js"></script>
+<script defer src="game/game.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -32,6 +32,10 @@
 <h2 id="message"></h2>
 <p id="detail"></p>
 <button id="go"></button>
+<div id="sharing" hidden>
+<button id="share" type="button">Share score</button>
+<textarea id="copy-score" aria-label="Copy your score and game link" readonly hidden></textarea>
+</div>
 </section>
 <noscript>Turn on JavaScript to play Cleveland Sky Dash.</noscript>
 </main>

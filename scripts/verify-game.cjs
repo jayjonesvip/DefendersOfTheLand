@@ -66,7 +66,28 @@ const path = require('node:path');
       const finalScore=await page.locator('#score').textContent();
       assert(Number(finalScore)>=1);
       assert.equal(await page.locator('#detail').textContent(),'Score '+finalScore+'   Best '+finalScore);
-      await flap();
+      const heroName=await heroes.nth(i).locator('strong').textContent();
+      await page.evaluate(mode=>{
+        window.shares=[];
+        Object.defineProperty(navigator,'share',{value:mode<2?async data=>{
+          window.shares.push(data);
+          if(mode===1)throw new DOMException('Cancelled','AbortError');
+        }:undefined});
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+          if(mode===3)throw new Error('Denied');
+          window.shares.push({text});
+        }}});
+      },i);
+      await page.locator('#share').evaluate(button=>button.click());
+      const shares=await page.evaluate(()=>window.shares);
+      assert.equal(shares.length,i===3?0:1);
+      const text=i===3?await page.locator('#copy-score').inputValue():shares[0].text;
+      assert(text.includes('I scored '+finalScore+' ')&&text.includes(heroName));
+      assert((shares[0]?.url||text).endsWith('https://clevelandsuperheroes.com/game.html'));
+      assert(await page.locator('#share').isVisible());
+      assert.equal(await page.locator('#copy-score').isVisible(),i===3);
+      await page.locator('#go').evaluate(button=>button.click());
+      assert(await page.locator('#share').isHidden());
       assert.equal(await page.locator('#score').textContent(),'0');
       assert(await page.locator('#pause').isVisible());
       await page.keyboard.press('Escape');

@@ -182,6 +182,9 @@ function setState(next){
   $('change').hidden=choosing;
   $('score').hidden=choosing;
   $('pause').hidden=!playing;
+  $('sharing').hidden=next!=='over';
+  $('copy-score').hidden=true;
+  $('share').textContent='Share score';
   promptBox.hidden=choosing||playing;
   promptBox.classList.toggle('ready',ready);
   if(ready)canvas.setAttribute('aria-label','Fly through gaps and collect '+pickupNames[hero]);
@@ -197,6 +200,33 @@ function flap(){
   velocity=-107;
   soundtrack.flap(hero);
 }
+$('sharing').onclick=event=>event.stopPropagation();
+$('share').onclick=async()=>{
+  const text='I scored '+score+' '+(score===1?'point':'points')+' as '+heroes[hero][0]+' in Cleveland Sky Dash! Can you beat my score?';
+  const url='https://clevelandsuperheroes.com/game.html';
+  const run=gates;
+  if(navigator.share){
+    try{
+      await navigator.share({title:'Cleveland Sky Dash',text,url});
+      return;
+    }catch(error){
+      if(error.name==='AbortError'||state!=='over'||run!==gates)return;
+    }
+  }
+  const message=text+'\n'+url;
+  try{
+    await navigator.clipboard.writeText(message);
+    if(state==='over'&&run===gates)$('share').textContent='Score copied!';
+  }catch{
+    if(state!=='over'||run!==gates)return;
+    const field=$('copy-score');
+    field.value=message;
+    field.hidden=false;
+    $('share').textContent='Select to copy';
+    field.focus();
+    field.select();
+  }
+};
 $('go').onclick=flap;
 promptBox.onclick=e=>{if(e.target!==$('go'))flap()};
 canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)flap()};
@@ -211,6 +241,7 @@ $('sound').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(state==='menu')return;
+  if(e.code==='Space'&&$('sharing').contains(e.target))return;
   if(e.code==='Space'){
     e.preventDefault();
     if(!e.repeat)flap();
