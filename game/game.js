@@ -347,7 +347,8 @@ function step(dt){
   y+=velocity*dt;
   if(y<17){y=17;velocity=0}
   if(y>305){y=305;finish();return}
-  const speed=54+Math.min(30,score*1.1);
+  // Double the starting speed over 45 seconds of active flight.
+  const speed=54*(1+Math.min(1,elapsed/45));
   for(const gate of gates){
     gate.x-=dt*speed;
     if(Math.abs(gate.x-playerX)<21&&Math.abs(gate.mid-y)>gate.gap/2-7){

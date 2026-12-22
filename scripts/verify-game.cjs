@@ -46,6 +46,22 @@ const path = require('node:path');
       assert.equal(await page.locator('#message').textContent(),'Paused');
       await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+500)));
       await flap();
+      const speeds=await page.evaluate(()=>{
+        function measure(){
+          const gate=gates[0], start=gate.x;
+          step(1/120);
+          return Math.round((start-gate.x)*120);
+        }
+        const samples=[0,22.5,45,90].map(seconds=>{
+          elapsed=seconds;
+          return measure();
+        });
+        reset();
+        samples.push(measure());
+        reset();
+        return samples;
+      });
+      assert.deepEqual(speeds,[54,81,108,108,54]);
       // Pass a whole gate above its pickup, then collide and stay in contact.
       const results=await page.evaluate(()=>{
         const sounds=[];
