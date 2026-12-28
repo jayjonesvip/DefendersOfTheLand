@@ -6,7 +6,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
  const allBooks=[{...book,entries:chapters},...additionalBooks];
  const image=b=>pageUrl('assets/'+(manifest[b.cover]?.file||b.cover));
  const author={'@type':'Person','@id':siteUrl+'/#author',name:site.author,url:pageUrl('author.html'),image:pageUrl('assets/jay-jones-author.jpg'),sameAs:[site.amazonAuthorUrl]};
- const website={'@type':'WebSite','@id':siteUrl+'/#website',url:pageUrl('index.html'),name:site.name,description:site.description,inLanguage:'en',creator:{'@id':author['@id']}};
+ const website={'@type':'WebSite','@id':siteUrl+'/#website',url:pageUrl('index.html'),name:site.name,description:require('./landing.cjs').metadata['index.html'].description,inLanguage:'en',creator:{'@id':author['@id']}};
  const series={'@type':'BookSeries','@id':siteUrl+'/#series',name:site.name,url:pageUrl('books.html'),sameAs:site.amazonSeriesUrl,author:{'@id':author['@id']},hasPart:allBooks.map(b=>({'@type':'Book','@id':siteUrl+'/#'+b.id,name:b.title,url:pageUrl(b.id+'.html')}))};
  const description=b=>b.number===1?'An illustrated Cleveland superhero adventure by Jay Jones.':b.description;
  const bookNode=b=>({'@type':'Book','@id':siteUrl+'/#'+b.id,name:b.title,url:pageUrl(b.id+'.html'),author:{'@id':author['@id']},image:image(b),description:description(b),inLanguage:'en',isPartOf:{'@id':series['@id']},workExample:['paperback','ebook'].filter(format=>(b.number===1?site:b)[format]).map(format=>({'@id':siteUrl+'/#'+b.id+'-'+format}))});
@@ -21,7 +21,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
  const sticky=require('./sticky-situation.cjs');
  const perchComic=require('./super-perch.cjs');
  const novel=require('./ya-novel.cjs');
- const metadata={...require('./game.cjs').metadata,...novel.metadata,...websiteSeo.pages,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
+ const metadata={...require('./game.cjs').metadata,...novel.metadata,...websiteSeo.pages,...require('./landing.cjs').metadata,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
  const chapterPages=new Map();for(const b of allBooks)for(const c of b.entries)chapterPages.set(b.id+'-chapter-'+c.number+'.html',{book:b,chapter:c});
  function render(file,html){
   if(!metadata[file])throw Error('Missing SEO metadata for '+file);

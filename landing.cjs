@@ -63,4 +63,11 @@ function createLanding({books,site,escape:esc,img,link}){
   </div>
  </section></div>`;
 }
-module.exports={createLanding};
+const metadata={
+ 'index.html':{
+  title:'Defenders of the Land | Cleveland Superhero Books for Kids',
+  description:'Explore Jay Jones’s illustrated superhero series for ages 9–14, set in Cleveland in 1987. Read Chapter 1 of Origins free and discover all seven books.',
+  lastModified:'2026-12-27'
+ }
+};
+module.exports={createLanding,metadata};
