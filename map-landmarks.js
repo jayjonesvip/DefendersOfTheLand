@@ -29,7 +29,11 @@
   // Representative point on Superior Avenue East in the bundled street geometry.
   {id:'superior-avenue',name:'Superior Avenue',lat:41.5035,lng:-81.686162,book:1,blurb:'Jenny races to help people on Superior Avenue as a giant robot moves down the street.',chapterUrl:'origins-chapter-1.html',appearances:{
    2:{blurb:'Jenny asks questions about the cars overturned on Superior Avenue.',chapterUrl:'book-two-chapter-1.html'}
-  }}
+  }},
+  // Author-selected area only. This marker does not identify a real house.
+  {id:'bobs-house',name:'Bob’s house',lat:41.5039,lng:-81.7016,book:5,fictional:true,
+   blurb:'A narrow path leads to Robert Smith’s porch. Billy keeps watch from across the street.',
+   chapterUrl:'book-five.html',appearances:{}}
  ];
  for(const p of landmarks){
   p.appearances[p.book]={name:p.name,blurb:p.blurb,chapterUrl:p.chapterUrl};

@@ -18,7 +18,7 @@
   link.textContent=label+' →';
   link.setAttribute('aria-label',label+' — '+shown.name);
  }
- const tag=p=>(filter==='all'?`Appears in ${p.books.length>1?'Books':'Book'} ${p.books.map(book=>names[book]).join(', ')}`:`Appears in Book ${names[Number(filter)]}`)+(p.fictional?' · Fictional location':'');
+ const tag=p=>(filter==='all'?`Appears in ${p.books.length>1?'Books':'Book'} ${p.books.map(book=>names[book]).join(', ')}`:`Appears in Book ${names[Number(filter)]}`)+(p.fictional?' · Fictional location · Approximate position':'');
  const points=new Map();
  const pins=new Map(ready.map(p=>{
   const button=document.createElement('button');button.type='button';button.className='story-map-pin';

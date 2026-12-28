@@ -4,7 +4,6 @@ function createMap({geometry,site,escape:esc}){
  const names=['','One','Two','Three','Four','Five','Six','Seven'];
  const otherPlaces=[
   [2,'Edgewater Park','Beyond downtown','Super Perch circles the rocks off Edgewater Park, leaving a flash of blue in the water.'],
-  [5,'Bob’s house','Fictional home','A narrow path leads to Robert Smith’s porch. Billy keeps watch from across the street.'],
   [5,'Evidence warehouse','Street unspecified','Billy and the Defenders follow a trail of Army equipment to a warehouse near a loading yard.'],
   [7,'Department stores','Mall unspecified','Jenny has to get from one perfume counter to another at the opposite end of the mall.'],
   [7,'Lakeview Hotel','Fictional hotel','The Lake Erie Children’s Benefit Gala takes place in the ballroom on the top floor.']
@@ -24,7 +23,7 @@ function createMap({geometry,site,escape:esc}){
  };
  const cards=landmarks.map((p,i)=>{
   const pending=p.comingSoon;
-  if(!pending&&(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||!/^\w[\w-]*-chapter-1\.html$/.test(p.chapterUrl)))throw Error(`Provide coordinates and a verified Chapter 1 URL: ${p.id}`);
+  if(!pending&&(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||!/^(?:(?:origins|book-two|book-three|book-four)-chapter-1|book-five|book-six|book-seven)\.html$/.test(p.chapterUrl)))throw Error(`Provide coordinates and a verified preview or book URL: ${p.id}`);
   return `<article class="map-landmark-card${pending?' map-landmark-pending':''}" data-landmark-card="${esc(p.id)}" data-book="${p.book}" aria-labelledby="${esc(p.id)}-title">
    <div class="map-card-heading"><span class="map-card-number" aria-hidden="true">${pending?'—':i+1}</span><h3 id="${esc(p.id)}-title"><span class="map-static-name">${esc(p.name)}</span>${pending?'':`<button type="button" data-location="${esc(p.id)}" aria-pressed="false" aria-expanded="false" aria-controls="map-popup" hidden><span class="map-location-name">${esc(p.name)}</span> <span aria-hidden="true">→</span></button>`}</h3></div>
    <p class="map-book-tag">${pending?`Book ${names[p.book]} · Coming soon`:`Appears in ${p.books.length>1?'Books':'Book'} ${p.books.map(book=>names[book]).join(', ')}`}</p>
