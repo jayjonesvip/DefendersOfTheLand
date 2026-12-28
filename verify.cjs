@@ -3,7 +3,7 @@ const {checkSource,files,ids}=require('./scripts/public-policy.cjs');
 const root=__dirname,out=path.join(root,'dist');
 checkSource(root);
 for(const [id,url] of Object.entries(require('./amazon-samples.cjs').samples)){
- for(const page of ['index','books','downloads',id])assert(fs.readFileSync(path.join(out,page+'.html'),'utf8').includes(`href="${url}"`),`${page}: missing ${id} Amazon sample`);
+ for(const page of ['books','downloads',id])assert(fs.readFileSync(path.join(out,page+'.html'),'utf8').includes(`href="${url}"`),`${page}: missing ${id} Amazon sample`);
 }
 const activityFiles=new Set(require('./content/activities.json').sheets.map(s=>s.pdf).concat(require('./content/activities.json').puzzles.flatMap(p=>[p.pdf,p.answer,p.combined]),require('./content/activities.json').archive,require('./content/activities.json').allArchive));
 for(const file of files(out).filter(f=>/\.(pdf|epub|zip)$/i.test(f)))assert(activityFiles.has(path.relative(out,file).split(path.sep).join('/')),'Unapproved downloadable file');
@@ -40,7 +40,7 @@ for(const file of htmlFiles){
  }else{
  const nav=html.match(/<nav id="site-navigation"[^>]*>(.*?)<\/nav>/s)[1];
  const links=[...nav.matchAll(/<a href="([^"]+)"([^>]*)>/g)];
- assert.deepEqual(links.map(m=>m[1]),['characters.html','web-comics.html','map.html','books.html','activities.html','1990-vault.html','author.html','downloads.html']);
+ assert.deepEqual(links.map(m=>m[1]),['books.html','characters.html','web-comics.html','game.html','map.html','activities.html','1990-vault.html','books.html#reader-guide','downloads.html','author.html','origins-chapter-1.html']);
  assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]),links.some(m=>m[1]===file)?[file]:[]);
  const footer=html.match(/<footer class="site-footer">(.*?)<\/footer>/s)[1];
  for(const href of ['paperback.html','downloads.html','author.html','https://www.amazon.com/author/jayjonesvip','https://www.amazon.com/dp/B0HMXH258N'])assert(footer.includes(`href="${href}"`));

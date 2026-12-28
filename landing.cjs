@@ -1,30 +1,66 @@
-const {sampleLink}=require('./amazon-samples.cjs');
-// All previews remain the approved public export; this page changes presentation only.
-function createLanding({books,site,blurb,geometry,landmarks,escape:esc,img,link}){
- const extras=require('./landing-extras.cjs').createLandingExtras({site,blurb,geometry,landmarks,escape:esc,img});
- const settings=require('./landing-settings.cjs');
- const purchase=b=>b.number===1?site:b,cover=b=>b.number===1?site.coverImage:b.cover;
- const amazon=(href,text,cls='button secondary',label=text)=>`<a href="${esc(href)}" class="${cls}" rel="noopener" aria-label="${esc(label)}">${text}</a>`;
- const coverLink=(b,hero=false)=>link(`${b.id}.html`,img(cover(b),`${b.title} by ${b.author} cover`).replace('loading="lazy"',hero?'loading="eager" fetchpriority="high"':'loading="lazy"'),'launch-cover-link');
- const cards=books.map(b=>`<article class="volume-card" aria-labelledby="volume-${b.number}-title" data-reveal><figure class="volume-cover">${coverLink(b)}</figure><div class="volume-copy"><p class="eyebrow">BOOK ${b.number}${b.number===books.length?' <span class="launch-new-badge volume-new-badge">NEW</span>':''}</p><h3 id="volume-${b.number}-title">${link(`${b.id}.html`,esc(b.title))}</h3><p class="volume-teaser">${esc(b.description)}</p><div class="volume-actions">${sampleLink(b,site,esc,'launch-read')}</div><div class="volume-editions">${purchase(b).paperback?amazon(purchase(b).paperback.url,'Buy on Amazon','button volume-buy',`Buy ${b.title} paperback on Amazon`):''}${amazon(purchase(b).ebook.url,'Kindle ebook','launch-buy',`Buy ${b.title} Kindle ebook on Amazon`)}</div>${link(`${b.id}.html`,`About ${esc(b.title)}`,'launch-contents')}</div></article>`).join('');
- const trust=require('./landing-trust.cjs').createTrust({books,settings,escape:esc,img,link});
- const profiles=require('./character-pages.cjs').profiles;
- const cast=[['seth','A kind teen learning to use his amazing strength.'],['jenny','A reporter and hero who keeps asking questions.'],['fist','A flying boxing glove with a mind of his own.'],['billy','A detective who spots clues others miss.'],['flaming-head','A gentle visitor wrapped in flame.'],['perch','A small fish with amazing powers.'],['doc','A clever inventor whose creations talk back.']];
+const {signupUrl}=require('./landing-settings.cjs');
+const archive=require('./content/vault/gallery.json').find(item=>item.original.endsWith('/vault-1990-flaming-head-origin-cleaned.webp'));
+
+function createLanding({books,site,escape:esc,img,link}){
+ const total=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][books.length]||books.length;
+ const eager=(file,alt)=>img(file,alt).replace('loading="lazy"','loading="eager"');
+ const shelf=books.map(b=>`
+  <li><a href="${b.id}.html">
+   ${img(b.number===1?site.coverImage:b.cover, b.title)}
+   <span>Book ${b.number}</span>${b.number===books.length?'<strong>New</strong>':''}
+  </a></li>`).join('');
+ const places=[
+  ['characters.html','Meet the Heroes','billy-portrait-transparent-v1.webp'],
+  ['web-comics.html','Free Comics','chapter4-glove-punch-design-v1.webp'],
+  ['game.html','Play Sky Dash','character-super-perch-v1.png'],
+  ['map.html','Explore Cleveland','book-three-chapter-01-lakefront-v1.webp']
+ ];
  let signup='';
- if(settings.signupUrl){const url=new URL(settings.signupUrl);if(url.protocol!=='https:'||url.username||url.password)throw Error('BOOK_SIGNUP_URL must be a public HTTPS signup page');signup=`<section class="launch-signup launch-added-section" aria-labelledby="signup-title"><h2 id="signup-title">Get notified about the next book.</h2><p>Parents and grown-up readers: sign up for email updates from Jay.</p>${amazon(url.href,'Sign up for email updates','button')}</section>`;}
+ if(signupUrl){
+  const url=new URL(signupUrl);
+  if(url.protocol!=='https:'||url.username||url.password)throw Error('BOOK_SIGNUP_URL must be a public HTTPS signup page');
+  signup=link(esc(url.href),'Parents: get email updates →','launch-signup');
+ }
  return `<div class="launch-page">
- <section class="launch-hero" aria-labelledby="launch-title"><div class="hero-copy"><p class="launch-location">CLEVELAND, OHIO <span class="location-year">1987</span></p><p class="eyebrow hero-volume">THE CLEVELAND SUPER HEROES WORLD</p><h1 id="launch-title" class="launch-title">Defenders <span class="title-last"><span class="title-small">of the</span> Land</span></h1><span class="launch-age-badge">Ages 9–14</span><p class="launch-author">Jay Jones</p></div><div class="hero-art"><figure class="world-hero-art"><div class="world-character-collage">${img('zerdo-costume-transparent-v1.webp','Super Zerdo in his orange suit').replace('loading="lazy"','loading="eager" fetchpriority="high"')}${img('jenny-pink-blur-transparent-v1.webp','Jenny Jenkins as Pink Blur').replace('loading="lazy"','loading="eager"')}${img('billy-portrait-transparent-v1.webp','Inspector Billy, short and stocky in his detective coat').replace('<img ','<img class="world-character-billy" ').replace('loading="lazy"','loading="eager"')}</div><figcaption>Super Zerdo · Pink Blur · Inspector Billy</figcaption></figure></div><p class="launch-subheadline">An illustrated superhero chapter book series for ages 9–14.</p><p class="launch-tagline">A flying boxing glove. A curious flame. A city worth defending.</p><p class="launch-intro">Welcome to Cleveland, 1987—where a boxing glove flies and inventions have minds of their own. Pictures, playful humor and unlikely heroes bring every adventure to life. Start with <em>Origins</em> and meet the heroes your reader can grow with across seven books.</p><div class="hero-primary">${amazon(site.paperback.url,'Start with Book 1','launch-read launch-read-hero')}${link('web-comics.html','Read a Free Comic','button secondary hero-comics')}</div></section>
- ${trust}
- ${extras.explore}
- <section class="launch-characters launch-added-section" id="meet-the-characters" aria-labelledby="launch-characters-title"><header class="launch-section-heading"><div><p class="eyebrow">GOOD INTENTIONS. STRANGE COMPANY.</p><h2 id="launch-characters-title">Who’s defending the Land?</h2></div>${link('characters.html','Meet everyone →','launch-section-link')}</header><div class="launch-character-grid">${cast.map(([id,line])=>`<a class="launch-character-card" href="${profiles[id].file}">${img(profiles[id].image,profiles[id].alt).replace('<img ',`<img class="launch-cast-portrait${id==='billy'?' launch-cast-billy':''}" `)}<h3>${esc(profiles[id].name)}</h3><p>${esc(line)}</p><span aria-hidden="true">Meet ${esc(profiles[id].name.split(' / ')[0])} →</span></a>`).join('')}</div></section>
- ${extras.about}
- <section class="launch-books launch-added-section" aria-labelledby="launch-books-title"><header class="launch-section-heading"><div><p class="eyebrow">SIX BOOKS. ONE CLEVELAND.</p><h2 id="launch-books-title">Follow the bigger adventures</h2><p>The books carry the larger story forward. Start with <em>Origins</em> and follow the series in order.</p></div>${link('books.html','Browse the books →','launch-section-link')}</header>${extras.announcement}<div class="volume-grid">${cards}</div></section>
- ${require('./ya-novel.cjs').feature({escape:esc})}
- <nav class="launch-more-links launch-added-section" aria-label="Choose your adventure">${link('characters.html','Meet the characters')}${link('map.html','Explore Cleveland')}${link('books.html','Follow the book series')}${link('downloads.html','Try a book sample')}${link('#parents','For Parents &amp; Teachers')}</nav>
- <section class="launch-parents launch-added-section" id="parents" aria-labelledby="parents-title"><h2 id="parents-title">For Parents &amp; Teachers</h2><dl><div><dt>Content</dt><dd>Superhero action, comic-style fights, fire, and dangerous inventions. Try the free sample to check whether the story suits your reader.</dd></div><div><dt>Reading level</dt><dd>Written for ages 9–14, with pictures alongside the story. No formal reading-level score is available; the sample lets you judge the vocabulary and pace.</dd></div><div><dt>Length</dt><dd><em>Origins</em>: ${settings.paperbackPages} paperback pages. Ebook page counts may vary.</dd></div><div><dt>Themes</dt><dd>Courage, friendship, responsibility, and standing up for others.</dd></div></dl>${link('activities.html','Free printable coloring pages →','button secondary')}${link('books.html#discussion-questions','Discussion questions →','button secondary')}${link('books.html#reader-guide','More reading guidance →','launch-section-link')}</section>
- <section class="launch-author-note launch-added-section" aria-labelledby="why-title"><p class="eyebrow">JAY JONES · CLEVELAND</p><h2 id="why-title">Cleveland roots. Notebook beginnings.</h2><p>I’m Jay Jones, and I’m from Cleveland. Finding my childhood superhero drawings made me want to give these characters another adventure. I turned them into books set in Cleveland in 1987, keeping the imagination and humor that got them started.</p>${link('author.html','More about Jay →','launch-section-link')}</section>
- ${signup}
- <section class="launch-closing" aria-labelledby="closing-title" data-reveal><div class="closing-copy"><h2 id="closing-title">There’s more to the Land.</h2><p>Take a short comic detour, meet another character, or follow the larger story in the books.</p></div><div class="closing-actions">${link('web-comics.html','Choose a free comic','launch-read launch-read-sun')}${link('books.html','Explore the book series','button secondary')}</div></section>
- </div>`;
+ <section class="launch-hero" aria-labelledby="launch-title">
+  <div class="home-wrap hero-layout">
+   <div class="hero-copy">
+    <p class="home-kicker">Cleveland, Ohio &nbsp; ★ &nbsp; 1987</p>
+    <h1 id="launch-title">Defenders <span><small>of the</small> Land</span></h1>
+    <p class="home-hook">${total} books. One Cleveland. A whole lot of trouble.</p>
+    <p class="home-byline">An illustrated superhero series by Jay Jones for ages 9–14.</p>
+    <div class="hero-primary">
+     ${link('origins-chapter-1.html','Read Chapter 1 Free','home-read')}
+     <a href="${esc(site.paperback.url)}" rel="noopener" aria-label="Buy Origins paperback on Amazon">Buy on Amazon</a>
+    </div>
+   </div>
+   <div class="hero-art">
+    <svg viewBox="0 0 600 210" preserveAspectRatio="none" aria-hidden="true">
+     <path fill="currentColor" d="M0 210V125h28v-12h17v12h15V85h28v54h22V91h14V65h6V49h8V28h5V7h3v21h5v21h8v16h6v26h14v33h18V75h39v66h22V96h36v35h29V79h20v50h41V64h18V49h12V27h4v22h13v15h18v73h15V52l20-39 20 39v68h27V82h30v49h39v79Z"/>
+    </svg>
+    ${eager('zerdo-costume-transparent-v1.webp','Super Zerdo')}
+    ${eager('jenny-pink-blur-transparent-v1.webp','Pink Blur')}
+    <a href="origins.html">${eager(site.coverImage,'Origins, Book One').replace('<img ','<img fetchpriority="high" ')}</a>
+   </div>
+  </div>
+ </section>
+ <section class="home-wrap home-books" aria-labelledby="shelf-title">
+  <div class="home-heading"><h2 id="shelf-title">${total} books. One adventure.</h2>${link('books.html','All books →')}</div>
+  <ol class="home-shelf">${shelf}</ol>
+ </section>
+ <section class="home-wrap home-explore" aria-labelledby="explore-title" data-reveal>
+  <div class="home-heading"><h2 id="explore-title">Explore the Land</h2>${link('activities.html','Printable activities →')}</div>
+  <div class="home-tiles">${places.map(([href,title,art])=>link(href,img(art,'')+'<span>'+title+'</span>')).join('')}</div>
+ </section>
+ <section class="home-wrap home-author" aria-labelledby="notebook-title" data-reveal>
+  <a class="home-art" href="1990-vault.html" aria-label="Visit the 1990 comic archive">
+   <img width="432" height="576" loading="lazy" src="${esc(archive.previews[0].file)}" alt="Jay’s original Flaming Head comic">
+   ${img('character-flaming-head-v1.png','Flaming Head today')}
+  </a>
+  <div><h2 id="notebook-title">From Notebook to Novel</h2>
+   <p>I drew these superheroes in my notebooks when I was a kid. Years later, I gave them a whole city to defend and turned their adventures into books.</p>
+   ${link('author.html','Meet Jay Jones →')} ${link('1990-vault.html','See the original comics →')} ${signup}
+  </div>
+ </section></div>`;
 }
 module.exports={createLanding};

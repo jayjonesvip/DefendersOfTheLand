@@ -17,62 +17,40 @@ function contrast(a,b){const luminance=hex=>{let h=hex.trim().slice(1);if(h.leng
    for(const width of [320,390,768,820,1200,1440]){
     await page.setViewportSize({width,height:900});await page.goto(base+'/index.html');await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`Landing overflow: ${width}, dark=${dark}`);
-    assert.equal(await page.locator('.series-shelf').count(),0,'Only one series section');
-    assert.equal(await page.locator('.hero-primary a').count(),2);
-    assert.deepEqual(await page.locator('.hero-primary a').allTextContents(),['Start with Book 1','Read a Free Comic']);
-    assert.equal(await page.locator('.launch-age-badge').textContent(),'Ages 9–14');
-    assert.equal(await page.locator('.launch-character-card').count(),7);
-    assert.equal(await page.locator('a[href="books.html#discussion-questions"]').count(),1);
-    assert.equal(await page.locator('.volume-card').count(),7);
-    assert.equal(await page.locator('.world-card').count(),4);
-    assert.deepEqual(await page.locator('.launch-about-copy p').allTextContents(),require('../landing-copy.cjs').about);
-    assert.equal(await page.locator('.launch-about-copy p').first().locator('strong').count(),1);
-    assert.deepEqual(await page.locator('.world-card>a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['web-comics.html','map.html','1990-vault.html','activities.html']);
-    assert.equal(await page.locator('#volume-7-title').locator('..').locator('.volume-new-badge').textContent(),'NEW');
-    const fourth=page.locator('.volume-card').nth(4);
-    for(const asin of ['B0HQFMBW2R','B0HQFT91NJ'])assert.equal(await fourth.locator(`a[href="https://www.amazon.com/dp/${asin}"]`).count(),1);
-    assert.equal(await page.locator('form').count(),0,'Signup opens the configured provider page');
+    assert.equal(await page.locator('h1').count(),1);
+    const links=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+    assert.deepEqual(await links('.hero-primary a'),['origins-chapter-1.html',site.paperback.url]);
+    assert.deepEqual(await links('.home-shelf a'),ids.map(id=>id+'.html'));
+    assert.equal(await page.locator('.home-shelf li:last-child strong').textContent(),'New');
+    assert.equal(await page.locator('.home-shelf strong').count(),1);
+    assert.equal(await page.locator('#shelf-title').textContent(),'Seven books. One adventure.');
+    assert.equal(await page.locator('.home-shelf').evaluate(n=>n.scrollWidth>n.clientWidth),width<1100);
+    assert.deepEqual(await links('.home-tiles a'),['characters.html','web-comics.html','game.html','map.html']);
+    assert.deepEqual(await links('.home-art'),['1990-vault.html']);
     assert.equal(await page.locator('.launch-signup').count(),signupUrl?1:0);
     if(signupUrl)assert.equal(await page.locator('.launch-signup a').getAttribute('href'),new URL(signupUrl).href);
-    assert(await page.locator('a[href^="https://www.amazon.com/"]').evaluateAll(links=>links.every(a=>a.relList.contains('noopener'))));
-    assert.equal(await page.locator('h1').count(),1);
-    assert.equal(await page.locator('.hero-primary a').first().getAttribute('href'),site.paperback.url);
-    assert.equal(await page.locator('.hero-extras').count(),0);
-    assert.equal(await page.locator('.hero-primary a').nth(1).getAttribute('href'),'web-comics.html');
-    assert(await page.locator('.launch-subheadline').innerText().then(t=>t.includes('illustrated superhero chapter book series for ages 9–14')));
-    assert(await page.locator('.trust-stats').innerText().then(t=>t.includes('7 Books')&&t.includes('96 Pages')));
-    assert.equal(await page.locator('.launch-hero + .launch-trust').count(),1,'Trust belongs directly below the hero');
-    assert.equal(await page.locator('.trust-preview a').getAttribute('href'),'origins-chapter-1.html');
-    assert(await page.locator('.trust-interior figcaption').innerText().then(t=>t.includes('Web preview')));
-    assert(await page.locator('.launch-intro').textContent().then(t=>t.includes('seven books')));
-    assert(await page.evaluate(()=>document.querySelector('#explore').compareDocumentPosition(document.querySelector('.launch-books'))&Node.DOCUMENT_POSITION_FOLLOWING));
-    assert.equal(await page.locator('.closing-actions a').first().getAttribute('href'),'web-comics.html');
-    assert.equal(await page.locator('.will-reveal').count(),0,'Reduced motion must not hide content');
-    for(const [i,id] of ids.entries()){
-     const book=require('../content/books/'+id+'/book.json');
-     assert.equal(await page.locator('.volume-cover').nth(i).locator('a').getAttribute('href'),id+'.html');
-     assert.equal(await page.locator('.volume-teaser').nth(i).innerText(),book.description);
-    }
-    assert(await page.locator('img').evaluateAll(images=>images.every(img=>Number(img.getAttribute('width'))>0&&Number(img.getAttribute('height'))>0)),'Reserve image dimensions');
-    assert(await page.locator('.series-volume-title,.volume-copy h3').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'Book titles must not overflow their cards');
+    assert.equal(await page.locator('.will-reveal').count(),0);
+    assert(await page.locator('img').evaluateAll(images=>images.every(i=>i.width>0&&i.hasAttribute('width')&&i.hasAttribute('height'))));
+    assert.equal(await page.locator('.hero-primary a').last().getAttribute('rel'),'noopener');
     const pairs=await page.evaluate(()=>{const s=getComputedStyle(document.body),v=p=>s.getPropertyValue(p).trim();return [[v('--ink'),v('--paper')],[v('--muted'),v('--paper')],[v('--accent'),v('--paper')],[v('--ink'),v('--launch-surface')],[v('--muted'),v('--launch-surface')],['#fff7e9',v('--launch-night')],['#c2cdd0',v('--launch-night')],[v('--launch-sun'),v('--launch-night')]];});
     for(const pair of pairs)assert(contrast(...pair)>=4.5,`Text contrast below AA: ${pair}`);
     if(width<760){
-     const art=await page.locator('.world-hero-art').boundingBox(),actions=await page.locator('.hero-primary').boundingBox();
-     assert(art.width<=width-40,'World artwork fits mobile viewport');
+     const art=await page.locator('.hero-art').boundingBox(),actions=await page.locator('.hero-primary').boundingBox();
+     assert(art.width<=width,'World artwork fits mobile viewport');
      assert(actions.y+actions.height<=art.y,'Discovery links appear before artwork on mobile');
     }
-    assert(await page.locator('.launch-page a').evaluateAll(links=>links.filter(a=>a.getBoundingClientRect().width>0).every(a=>a.getBoundingClientRect().height>=44)),'Landing links have 44px targets');
+    const toggle=page.locator('#nav-toggle'),summary=page.locator('.nav-explore summary');
+    if(width<=800)await toggle.click();
+    assert.equal(await page.locator('#site-navigation a:visible').count(),5);
+    await summary.focus();await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#site-navigation a:visible').count(),11);
+    await page.keyboard.press('Tab');await page.keyboard.press('Escape');
+    assert(await summary.evaluate(n=>n===document.activeElement&&!n.parentElement.open));
     if(width<=800){
-     const toggle=page.locator('#nav-toggle');await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-     assert.equal(await page.locator('#site-navigation a:visible').count(),8);await page.keyboard.press('Escape');
+     await page.keyboard.press('Escape');
      assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert(await toggle.evaluate(n=>n===document.activeElement));
     }
    }
-   await page.locator('[data-dismiss-announcement]').click();
-   assert(await page.locator('[data-announcement]').isHidden());
-   assert(await page.locator('h1').evaluate(n=>n===document.activeElement));
-   await page.reload();assert(await page.locator('[data-announcement]').isHidden(),'Remember announcement dismissal');
    await page.locator('#theme').click();assert.equal(await page.locator('body').evaluate(n=>n.classList.contains('dark')),!dark);
    await page.goto(base+'/author.html#how-the-books-are-made');
    assert(await page.locator('#how-the-books-are-made').isVisible());
@@ -81,16 +59,17 @@ function contrast(a,b){const luminance=hex=>{let h=hex.trim().slice(1);if(h.leng
   }
   const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const staticPage=await nojs.newPage();await staticPage.goto(base+'/index.html');
-  assert.equal(await staticPage.locator('#site-navigation a:visible').count(),8);
-  assert.equal(await staticPage.locator('[data-reveal]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).opacity==='1')),true);
-  assert(await staticPage.locator('[data-announcement]').isVisible());
-  assert(await staticPage.locator('[data-dismiss-announcement]').isHidden());
+  await staticPage.locator('.nav-explore summary').click();
+  assert.equal(await staticPage.locator('#site-navigation a:visible').count(),11);
+  assert.equal(await staticPage.locator('.home-shelf a:visible').count(),7);
+  assert(await staticPage.locator('[data-reveal]').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).opacity==='1')));
   assert.equal(await staticPage.locator('.launch-signup').count(),signupUrl?1:0);
   await nojs.close();
   const blocked=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage unavailable');}}));
   const blockedPage=await blocked.newPage();blockedPage.on('pageerror',e=>errors.push(e.message));await blockedPage.goto(base+'/index.html');
-  await blockedPage.locator('[data-dismiss-announcement]').click();assert(await blockedPage.locator('[data-announcement]').isHidden());
+  await blockedPage.locator('#nav-toggle').click();
+  assert(await blockedPage.locator('.nav-free').isVisible());
   await blocked.close();
   const motion=await browser.newContext({viewport:{width:1200,height:800},reducedMotion:'no-preference'});
   const page=await motion.newPage();await page.goto(base+'/index.html');

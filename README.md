@@ -10,7 +10,7 @@ Run `npm ci`, `npm run build` and `npm test`. Browser checks require Chromium: `
 
 ## Kindle samples
 
-**Read Sample** links across the homepage, book pages, Books catalog, samples page and edition page open the author-supplied Kindle sample on Amazon in a new tab. If no direct sample link is supplied, the Kindle listing is used. Links work without JavaScript and identify the new-tab behavior to screen readers.
+**Read Sample** links across the book pages, Books catalog, samples page and edition page open the author-supplied Kindle sample on Amazon in a new tab. If no direct sample link is supplied, the Kindle listing is used. Links work without JavaScript and identify the new-tab behavior to screen readers.
 
 Amazon's current `frame-ancestors` Content Security Policy permits its reader only inside Amazon sites, so third-party Kindle Instant Preview iframes are blocked. The website does not create a broken reader dialog or copy Kindle content. This restriction is controlled by Amazon.
 
@@ -28,7 +28,7 @@ Moving files out of the current tree does not erase previous public Git history 
 
 ## Website-exclusive comic
 
-`flaming-head-origin.cjs` renders **Flaming Head: The One Who Fell**, the author-approved website-exclusive two-page origin comic. It is linked from the homepage and Flaming Head’s character card, with a text transcript and an optional keyboard-accessible enlarged view. The books and KDP sources are unchanged.
+`flaming-head-origin.cjs` renders **Flaming Head: The One Who Fell**, the author-approved website-exclusive two-page origin comic. It is linked from the comics page and Flaming Head’s character card, with a text transcript and an optional keyboard-accessible enlarged view. The books and KDP sources are unchanged.
 
 `website-originals.json` separately inventories the approved public comic WebP. Its lossless encoding preserves the approved proof pixels. When importing a private preview export, preserve these website-only asset files and their inventory; they are not part of the book-preview export. The public source checks validate both inventories and still reject later chapters, full books and private production material.
 
@@ -60,6 +60,6 @@ The October 28 batch adds ten distinct restored sheets from thirteen photographs
 
 ## Mobile landing page
 
-The homepage defaults to navy when no saved theme exists; explicit reader preferences and the light-mode toggle still work. The hero has two actions, and the four books share one series section. `landing-settings.cjs` holds the sourced Origins paperback page count.
+The homepage defaults to navy when no saved theme exists; explicit reader preferences and the light-mode toggle still work. The hero links to Chapter 1 of Origins and the paperback on Amazon. The shelf links to each book page in reading order and scrolls horizontally on narrow screens. Explore uses a native disclosure for the game, map, activities, archive, parent guide and samples. `landing-settings.cjs` holds the sourced Origins paperback page count.
 
-To enable “Get notified about the next book,” set the public `BOOK_SIGNUP_URL` repository Actions variable to a real HTTPS email-provider signup page, or set that environment variable for a local build. The build and its tests use the same setting. No signup control appears until a provider is configured; the site does not pretend to collect email or store addresses in the browser.
+To enable the parent email updates link, set the public `BOOK_SIGNUP_URL` repository Actions variable to a real HTTPS email-provider signup page, or set that environment variable for a local build. The build and its tests use the same setting. No signup control appears until a provider is configured; the site does not pretend to collect email or store addresses in the browser.

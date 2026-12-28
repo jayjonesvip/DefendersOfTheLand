@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
      await page.goto(`${base}/${file}`);
      assert.equal(await page.locator('#kindle-sample-dialog,iframe[src*="read.amazon.com"],script[src*="kindle-sample"]').count(),0,'No blocked embed or modal');
      const links=page.locator('[data-amazon-sample]');
-     const expected=books.some(b=>file===b.id+'.html')?2:books.length+(['downloads.html','books.html'].includes(file)?1:0);
+     const expected=file==='index.html'?0:books.some(b=>file===b.id+'.html')?2:books.length+(['downloads.html','books.html'].includes(file)?1:0);
      assert.equal(await links.count(),expected,file);
      for(const link of await links.all()){
       assert.equal(await link.getAttribute('target'),'_blank');
@@ -45,6 +45,6 @@ const server=http.createServer((req,res)=>{
    }
    await context.close();
   }
-  console.log('PASS: all seven official sample links across book/catalog/home/sample/edition pages; accessible new-tab navigation with and without JavaScript at phone, tablet and desktop sizes; no blocked Amazon iframe or reader modal.');
+  console.log('PASS: all seven official sample links across book/catalog/sample/edition pages; accessible new-tab navigation with and without JavaScript at phone, tablet and desktop sizes; no blocked Amazon iframe or reader modal.');
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
