@@ -333,7 +333,40 @@
     {
       "path": "public/assets/it-landed-in-lake-erie-cover-web-v1.webp",
       "sha256": "d6a8a55f2241df9c529aa4551df92b57d09c82ada8073998c9ff86dc661392e2"
+    },
+    {
+      "path": "public/assets/vault-what-if-1-640.webp",
+      "sha256": "36855f6264edc99ff1dca0043248efa90f014571b6a151064a81ba6ce146b48e"
+    },
+    {
+      "path": "public/assets/vault-what-if-1-1448.webp",
+      "sha256": "591d4346e7e0d22d3851dc884abf97e278ede484c2a8183c3f30cb0a9ff6125f"
+    },
+    {
+      "path": "public/assets/vault-what-if-2-640.webp",
+      "sha256": "db66040e73e738fa96b8ff91a099c04a66c567494cd5e08a876ef4df3a5d44c3"
+    },
+    {
+      "path": "public/assets/vault-what-if-2-1448.webp",
+      "sha256": "2959468b2614de42568e2638507a037bb599e1257b402e78813afc9c374f015c"
+    },
+    {
+      "path": "public/assets/vault-what-if-3-640.webp",
+      "sha256": "47d3bc72f3f6a46689baebb4913ffec8ba6ba97863214be7257ffe36f22697fe"
+    },
+    {
+      "path": "public/assets/vault-what-if-3-1448.webp",
+      "sha256": "f8a5644af8f74b55e41aed8f562c3d9ba51433bf8ca7f1010adb2116836d2a7f"
+    },
+    {
+      "path": "public/assets/vault-what-if-4-640.webp",
+      "sha256": "c53fb359823a618b69d941a8fcf75723c9392d2d154753819f845cb0fe217fd2"
+    },
+    {
+      "path": "public/assets/vault-what-if-4-1448.webp",
+      "sha256": "050602cbd6d6c911fab595f0e546a54c499c3f88db8ef04e96e3e182223b5bed"
     }
   ],
-  "activitiesSocialImageApproval": "Author requested a dedicated share image for Printable Activities on November 6, 2026; uses approved series logo, Fist-O-Mite, Super Perch and activity previews."
+  "activitiesSocialImageApproval": "Author requested a dedicated share image for Printable Activities on November 6, 2026; uses approved series logo, Fist-O-Mite, Super Perch and activity previews.",
+  "whatIfApproval": "Jay requested the four AI-generated notebook-style sketch pages for the What If I Drew Them All in 1990? section. These are contemporary illustrations, separate from the restored archive."
 }

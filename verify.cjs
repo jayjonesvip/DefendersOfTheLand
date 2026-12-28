@@ -79,6 +79,24 @@ async function browserChecks(){
     await page.goto(base+'/'+file);await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${file}: overflow at ${width}`);
     for(const href of await page.locator('[data-resume]:visible').evaluateAll(links=>links.map(a=>a.href)))assert(/-chapter-1\.html$/.test(href),`Stale resume: ${href}`);
+    if(file==='1990-vault.html'){
+     const sketches=page.locator('#what-if-1990 [data-sketch]');
+     assert.equal(await sketches.count(),4);
+     await page.locator('.vault-sketch-jump a').click();
+     await sketches.first().click();
+     for(let i=1;i<=4;i++){
+      assert.equal(await page.locator('#vault-lightbox-position').innerText(),`What if? · Sketch ${i} of 4`);
+      const image=page.locator('#vault-lightbox-image');
+      await image.evaluate(img=>img.decode());
+      assert.equal(await image.getAttribute('src'),`assets/vault-what-if-${i}-1448.webp`);
+      await page.keyboard.press('ArrowRight');
+     }
+     assert.equal(await page.locator('#vault-lightbox-position').innerText(),'What if? · Sketch 1 of 4');
+     await page.keyboard.press('Escape');
+     await page.locator('#vault-gallery .vault-art').first().click();
+     assert.match(await page.locator('#vault-lightbox-position').innerText(),/^1 of 23 /);
+     await page.keyboard.press('Escape');
+    }
     if(file==='map.html')assert.equal(await page.locator('.map-chapter-link').getAttribute('href'),require('./content/site.json').ebook.url);
    }
   }

@@ -1,7 +1,9 @@
 (()=>{
  const dialog=document.querySelector('.vault-lightbox');
  if(!dialog||typeof dialog.showModal!=='function')return;
- const items=JSON.parse(document.getElementById('vault-gallery-data').textContent);
+ const archive=JSON.parse(document.getElementById('vault-gallery-data').textContent);
+ const sketches=JSON.parse(document.getElementById('vault-sketch-data').textContent);
+ let items=archive;
  const image=document.getElementById('vault-lightbox-image');
  const error=document.getElementById('vault-lightbox-error');
  let index=0,trigger=null,oldOverflow='',touch=null;
@@ -10,7 +12,9 @@
   const item=items[index];
   document.getElementById('vault-lightbox-title').textContent=item.title;
   document.getElementById('vault-lightbox-caption').textContent=item.caption;
-  document.getElementById('vault-lightbox-position').textContent=`${index+1} of ${items.length} · ${item.label==='END'?'Final page':item.label.startsWith('PHOTO ')?'Archive piece '+item.label.slice(6):item.label.startsWith('ARCHIVE ')?'Archive piece '+item.label.slice(8):'Page '+item.label}`;
+  document.getElementById('vault-lightbox-position').textContent=items===sketches
+   ?`What if? · Sketch ${index+1} of ${items.length}`
+   :`${index+1} of ${items.length} · ${item.label==='END'?'Final page':item.label.startsWith('PHOTO ')?'Archive piece '+item.label.slice(6):item.label.startsWith('ARCHIVE ')?'Archive piece '+item.label.slice(8):'Page '+item.label}`;
   document.getElementById('vault-lightbox-original').href=item.original;
   image.alt=item.alt;image.width=item.width;image.height=item.height;
   image.hidden=false;error.hidden=true;
@@ -20,6 +24,8 @@
  document.querySelectorAll('[data-vault-index]').forEach(link=>link.addEventListener('click',event=>{
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
   event.preventDefault();trigger=link;oldOverflow=document.body.style.overflow;
+  items=link.hasAttribute('data-sketch')?sketches:archive;
+  document.getElementById('vault-lightbox-original').textContent=items===sketches?'Open full size ↗':'Open original ↗';
   show(Number(link.dataset.vaultIndex));dialog.showModal();document.body.style.overflow='hidden';
  }));
  dialog.querySelector('[data-vault-close]').addEventListener('click',()=>dialog.close());
