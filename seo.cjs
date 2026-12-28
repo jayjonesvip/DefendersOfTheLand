@@ -21,7 +21,7 @@ function createSeo({site,book,chapters,additionalBooks,cover,manifest,archiveIte
  const sticky=require('./sticky-situation.cjs');
  const perchComic=require('./super-perch.cjs');
  const novel=require('./ya-novel.cjs');
- const metadata={...require('./game.cjs').metadata,...novel.metadata,...websiteSeo.pages,...require('./landing.cjs').metadata,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
+ const metadata={...require('./game.cjs').metadata,...novel.metadata,...websiteSeo.pages,...require('./landing.cjs').metadata,...require('./map.cjs').metadata,...require('./character-pages.cjs').metadata,...comic.metadata,...prequel.metadata,...loadedGlove.metadata,...sticky.metadata,...perchComic.metadata,...jaws.metadata,'404.html':{title:'Page Not Found | Defenders of the Land',description:'This page could not be found. Return to Defenders of the Land to read the illustrated Cleveland superhero adventures by Jay Jones.'}};
  const chapterPages=new Map();for(const b of allBooks)for(const c of b.entries)chapterPages.set(b.id+'-chapter-'+c.number+'.html',{book:b,chapter:c});
  function render(file,html){
   if(!metadata[file])throw Error('Missing SEO metadata for '+file);

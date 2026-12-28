@@ -76,3 +76,10 @@
 @media(min-width:900px){.contents.map-page{margin-top:48px}.map-layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:28px}.map-visual-column{position:sticky;top:112px}.map-page .story-map-canvas{height:min(540px,60vh);min-height:340px}.map-closing{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:38px;padding:36px}}
 @media(max-width:380px){.map-book-filters>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.map-book-filters button{min-width:0;padding-inline:8px}.map-closing{padding:26px 20px}.map-closing .actions,.map-closing .button{width:100%}.map-closing .button{justify-content:space-between;text-align:left}.map-landmark-card{padding:18px}}
 @media(prefers-reduced-motion:reduce){.map-page *{scroll-behavior:auto}}
+
+#other-settings{margin-top:36px}
+#other-settings h2,#other-settings h3{margin:0;line-height:1.15}
+#other-settings h3{font-size:27px}
+.other-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.other-grid article{display:flex;flex-direction:column}
+.other-grid a{margin-top:auto}

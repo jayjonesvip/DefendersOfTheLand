@@ -10,7 +10,14 @@
  let filter='all',selected=null,opened=false,projection,layer,transform=d3.zoomIdentity,width=0,height=0;
  const active=p=>filter==='all'||p.books.includes(Number(filter));
  const view=p=>filter==='all'?p:{...p,...p.appearances[filter],book:Number(filter)};
- const names=['','One','Two','Three','Four'];
+ const names=['','One','Two','Three','Four','Five','Six','Seven'];
+ const other=[...root.querySelectorAll('[data-other-book]')];
+ function updateLink(link,shown){
+  link.href=shown.chapterUrl;
+  const label=shown.book<=4?`Read Book ${names[shown.book]}’s first chapter`:`Explore Book ${names[shown.book]}`;
+  link.textContent=label+' →';
+  link.setAttribute('aria-label',label+' — '+shown.name);
+ }
  const tag=p=>(filter==='all'?`Appears in ${p.books.length>1?'Books':'Book'} ${p.books.map(book=>names[book]).join(', ')}`:`Appears in Book ${names[Number(filter)]}`)+(p.fictional?' · Fictional location':'');
  const points=new Map();
  const pins=new Map(ready.map(p=>{
@@ -42,7 +49,7 @@
   const shown=view(p);
   popup.querySelector('.map-popup-book').textContent=tag(p);
   popup.querySelector('#map-popup-title').textContent=shown.name;popup.querySelector('.map-popup-blurb').textContent=shown.blurb;
-  const link=popup.querySelector('a');link.href=shown.chapterUrl;link.textContent=`Read Book ${names[shown.book]}’s first chapter →`;link.setAttribute('aria-label',`Read Book ${names[shown.book]}’s first chapter to explore ${shown.name}`);
+  updateLink(popup.querySelector('a'),shown);
   selectionState();status.textContent=`Selected ${shown.name}. ${tag(p)}.`;
   const point=points.get(p.id);if(point){const k=1.5,next=d3.zoomIdentity.translate(width/2-k*point[0],height*.35-k*point[1]).scale(k);if(animate)moveTo(next);else canvas.interrupt().call(zoom.transform,next);}
   if(save)history.replaceState(null,'','#'+p.id);
@@ -55,16 +62,19 @@
    const shown=view(p),button=card.querySelector('[data-location]'),link=card.querySelector('.map-read-link');
    button.querySelector('.map-location-name').textContent=shown.name;
    card.querySelector('.map-book-tag').textContent=tag(p);card.querySelector('.map-card-blurb').textContent=shown.blurb;
-   link.href=shown.chapterUrl;link.textContent=`Read Book ${names[shown.book]}’s first chapter →`;
-   link.setAttribute('aria-label',`Read Book ${names[shown.book]}’s first chapter to explore ${shown.name}`);
+   updateLink(link,shown);
    pins.get(p.id).setAttribute('aria-label',`${locations.indexOf(p)+1}. ${shown.name}${p.fictional?', approximate fictional location':''}`);
   });
-  const count=ready.filter(active).length;root.querySelector('.map-empty').hidden=count>0;
-  root.querySelectorAll('[data-map-zoom],[data-map-reset]').forEach(b=>b.disabled=!count);
-  status.textContent=count?`Showing ${count} landmarks${value==='all'?'':` from Book ${value}`}.`:`Book ${value} locations coming soon. No locations have been added.`;
+  const count=ready.filter(active).length;
+  for(const card of other)card.hidden=value!=='all'&&card.dataset.otherBook!==value;
+  const extra=other.filter(card=>!card.hidden).length;
+  root.querySelector('#other-settings').hidden=!extra;
+  root.querySelector('.map-layout').hidden=!count;
+  status.textContent=`${count} mapped ${count===1?'landmark':'landmarks'} · ${extra} other ${extra===1?'setting':'settings'}${value==='all'?'':' in Book '+value}`;
   canvas.interrupt().call(zoom.transform,d3.zoomIdentity);
  }
  function draw(){
+  if(!map.clientWidth)return;
   const oldWidth=width,oldHeight=height;width=map.clientWidth;height=map.clientHeight;
   if(width===oldWidth&&height===oldHeight)return;
   svg.attr('viewBox',`0 0 ${width} ${height}`);svg.selectAll('*').remove();svg.append('title').text('Downtown Cleveland streets, shoreline and book landmarks');layer=svg.append('g');
